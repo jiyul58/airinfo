@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aircraft Guide</title>
+<meta name="claude:search" content="An aircraft guide organized by manufacturer. Look up specs and trivia, search types on the photo screen, and collect the aircraft you have flown.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:ital,wght@0,600;1,600&display=swap">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f5f7fa;--card:#fff;--ink:#0b2341;--sub:#5d6f86;--line:#dde4ed;--acc:#1457d9;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#081424;--card:#102138;--ink:#eaf1fb;--sub:#93a8c4;--line:#213855;--acc:#7fb0ff;--on:#081424}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#081424;--card:#102138;--ink:#eaf1fb;--sub:#93a8c4;--line:#213855;--acc:#7fb0ff;--on:#081424}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:3}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;justify-content:center;gap:clamp(0px,3vw,28px);background:var(--card);border-bottom:1px solid var(--line);padding:0 6px}
+header button{flex:1 1 auto;max-width:150px;white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--sub);font-size:clamp(.78rem,3.6vw,.95rem);font-weight:600;padding:14px 4px 11px}
+header button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+main{max-width:680px;margin:auto;padding:24px 18px 48px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer;font-weight:500}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{font:600 2rem/1.15 "Barlow Semi Condensed",system-ui,sans-serif;margin:8px 0 20px}
+h2{font-size:1rem;font-weight:600;margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+p{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grid>button{min-height:72px;text-align:left;font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+svg{display:block;width:100%;height:220px;fill:var(--ink)}
+.card svg{height:96px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0 8px}
+.stats .card{border:0;border-radius:0;padding:12px 6px;font-weight:600}
+.stats small{display:block;font-weight:400}
+.sub{color:var(--sub)}
+input{width:100%;border-radius:99px;padding:12px 18px}
+#chip{margin:10px 0}
+#chip button{border-radius:99px;padding:4px 14px;background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.row button{flex:1}
+.row .go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+progress{width:100%;accent-color:var(--acc)}
+button,input,.card,.stats,#chip button,input{border-radius:2px}
+header button{border-bottom-width:2px;text-transform:none;letter-spacing:.01em;padding:11px 4px 9px}
+h1{font-style:italic;font-size:2.3rem;letter-spacing:-.01em;border-left:5px solid var(--acc);padding-left:12px;transform:skewX(0)}
+h2{border-top:1px solid var(--ink);font-size:.95rem}
+.grid:has(>button){display:block;border-top:2px solid var(--ink)}
+.grid>button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
+.grid>button::after{content:"›";color:var(--acc);font-size:1.4rem;line-height:1}
+.grid>button:hover{background:var(--card)}
+.stats{display:block;background:none;border:0;border-top:2px solid var(--ink)}
+.stats .card{display:flex;justify-content:space-between;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px}
+.card{padding:12px}
+.row .go{clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+progress{appearance:none;height:4px;border:0;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--acc)}
+progress::-moz-progress-bar{background:var(--acc)}
+header{flex-wrap:wrap}
+header .brand{flex:0 0 100%;max-width:none;color:var(--ink);border:0;font:italic 600 1.5rem/1 "Barlow Semi Condensed",system-ui,sans-serif;padding:12px 4px 2px}
+figure{margin:0 0 12px}
+img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--line)}
+figcaption{font-size:.75rem;line-height:1.4;margin-top:4px}
+a{color:var(--sub)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+input[type=date]{margin-top:8px}
+.card button{margin-top:6px}
+body{min-height:100vh}
+html,body{overflow-x:clip}
+.vars{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vars button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.more{display:block;width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main id="view"></main>
+<script>
+const P=`Airbus|A220|A220-300|38.7|35.1|2013|120–150|6,300|Jet 2|-100, -300|단거리·중거리용 소형 single-aisle 여객기예요.|원래 Bombardier C Series로 개발됐어요.
+Airbus|A300|A300-600|54.1|44.8|1972|about 266|7,500|Jet 2|B2, B4, -600|Airbus가 처음 만든 여객기예요.|세계 최초의 twin-engine widebody 여객기예요.
+Airbus|A310|A310-300|46.7|43.9|1982|about 220|9,500|Jet 2|-200, -300|A300보다 작은 중·장거리 여객기예요.|A300의 fuselage를 줄이고 wing을 새로 설계했어요.
+Airbus|A320 family|A320|37.6|35.8|1987|150–180|6,100|Jet 2|A318, A319, A320, A321|전 세계 단거리 노선의 대표 기종이에요.|중앙 조종간 대신 sidestick을 써요.
+Airbus|A330|A330-300|63.7|60.3|1992|250–290|11,700|Jet 2|-200, -300, -800, -900|중·장거리용 widebody 여객기예요.|A340과 함께 개발돼 많은 설계를 공유해요.
+Airbus|A340|A340-600|75.4|63.5|1991|320–380|14,400|Jet 4|-200, -300, -500, -600|four-engine 장거리 여객기로, 생산은 끝났어요.|-600은 길이가 75m가 넘어요.
+Airbus|A350|A350-900|66.8|64.8|2013|300–350|15,000|Jet 2|-900, -1000|최신 장거리 widebody 여객기예요.|fuselage와 wing에 carbon composite를 많이 썼어요.
+Airbus|A380|A380-800|72.7|79.8|2005|500–575|15,000|Jet 4|-800|전체가 double-deck인 초대형 여객기예요.|인증상 최대 853명까지 탈 수 있어요.
+Boeing|707|707-320|46.6|44.4|1957|140–190|9,000|Jet 4|-120, -320|초기 장거리 jet airliner예요.|jet age의 여객 시대를 여는 데 큰 역할을 했어요.
+Boeing|717|717-200|37.8|28.5|1998|106–134|2,600|Jet 2|-200|단거리용 소형 jet예요.|원래 이름은 MD-95였어요.
+Boeing|727|727-200|46.7|32.9|1963|150–189|4,700|Jet 3|-100, -200|단거리·중거리용 trijet이에요.|engine 3개가 모두 뒤쪽에 있어요.
+Boeing|737|737-800|39.5|35.8|1967|162–189|5,400|Jet 2|Original, Classic, NG, MAX|Boeing의 대표 single-aisle 여객기예요.|NG는 engine nacelle 아래가 납작해요.
+Boeing|747|747-8|76.3|68.4|1969|about 410|14,300|Jet 4|-100, -200, -300, SP, -400, -8|upper deck으로 유명한 대형 여객기예요.|마지막 747은 2023년에 인도됐어요.
+Boeing|757|757-200|47.3|38.1|1982|about 200|7,200|Jet 2|-200, -300|fuselage가 긴 single-aisle 여객기예요.|767과 type rating을 공유해요.
+Boeing|767|767-300ER|54.9|47.6|1981|220–270|11,000|Jet 2|-200, -300, -400ER|중대형 widebody 여객기예요.|757과 비슷한 시기에 함께 개발됐어요.
+Boeing|777|777-300ER|73.9|64.8|1994|365–400|13,600|Jet 2|-200, -300, -8, -9|대형 twin-engine 장거리 여객기예요.|Boeing 최초의 fly-by-wire 여객기예요.
+Boeing|787|787-9|62.8|60.1|2009|about 290|14,000|Jet 2|-8, -9, -10|연료 효율을 높인 장거리 여객기예요.|구조 무게의 약 절반이 composite예요.
+Bombardier|CRJ100/200|CRJ200|26.8|21.2|1991|50|3,000|Jet 2|100, 200|Challenger business jet에서 발전한 regional jet예요.|engine이 뒤쪽에 달려 있어요.
+Bombardier|CRJ700 series|CRJ900|36.2|24.9|1999|76–90|2,900|Jet 2|550, 700, 705, 900, 1000|CRJ200을 늘린 regional jet 계열이에요.|마지막 CRJ는 2021년에 인도됐어요.
+Bombardier|Global 7500|Global 7500|33.8|31.7|2016|up to 19|14,260|Jet 2|7500|ultra-long-range business jet예요.|서울에서 뉴욕까지 nonstop으로 갈 수 있는 range예요.
+Embraer|ERJ family|ERJ145|29.9|20.0|1995|50|2,900|Jet 2|135, 140, 145|브라질의 소형 regional jet예요.|좌석이 1-2 배열이에요.
+Embraer|E-Jet|E190|36.2|28.7|2002|96–114|4,500|Jet 2|E170, E175, E190, E195|약 70~120석급 regional jet예요.|2-2 배열이라 middle seat가 없어요.
+Embraer|E-Jet E2|E190-E2|36.2|33.7|2016|97–114|5,300|Jet 2|E175-E2, E190-E2, E195-E2|E-Jet의 새 세대예요.|새 wing과 geared turbofan을 달았어요.
+ATR|ATR 42|ATR 42-600|22.7|24.6|1984|40–50|1,300|Turboprop 2|-300, -500, -600|단거리 노선용 turboprop 여객기예요.|프랑스와 이탈리아 회사가 함께 만들어요.
+ATR|ATR 72|ATR 72-600|27.2|27.1|1988|70–78|1,400|Turboprop 2|-200, -500, -600|ATR 42를 늘린 기종이에요.|high wing이라 날개가 fuselage 위에 있어요.
+De Havilland Canada|Dash 8|Q400|32.8|28.4|1983|70–90|2,000|Turboprop 2|100, 200, 300, 400|캐나다의 regional turboprop이에요.|한때 Bombardier Q Series로 판매됐어요.
+McDonnell Douglas|DC-10|DC-10-30|55.5|50.4|1970|250–380|9,600|Jet 3|-10, -30, -40|trijet widebody 여객기예요.|세 번째 engine이 tail fin에 있어요.
+McDonnell Douglas|MD-11|MD-11|61.2|51.7|1990|about 300|12,500|Jet 3|MD-11, ER, F|DC-10을 발전시킨 기종이에요.|많은 기체가 freighter로 개조됐어요.
+McDonnell Douglas|MD-80|MD-82|45.1|32.9|1979|about 155|3,800|Jet 2|81, 82, 83, 87, 88|DC-9에서 발전한 single-aisle 여객기예요.|engine이 뒤쪽에 있어요.
+Lockheed|L-1011|L-1011-1|54.2|47.3|1970|250–400|5,000|Jet 3|-1, -100, -200, -500|TriStar로 불리는 trijet widebody예요.|이른 시기에 autoland 기능을 갖췄어요.
+COMAC|C909|ARJ21-700|33.5|27.3|2008|78–90|2,200|Jet 2|-700|중국의 regional jet예요.|2024년에 ARJ21에서 C909로 이름이 바뀌었어요.
+COMAC|C919|C919|38.9|35.8|2017|158–192|4,100|Jet 2|C919|중국의 single-aisle 여객기예요.|A320, 737과 같은 급의 크기예요.
+Other|Concorde|Concorde|61.7|25.6|1969|about 100|7,200|Jet 4|영국·프랑스 공동 개발|supersonic 여객기예요.|음속의 약 2배로 날았고 2003년에 퇴역했어요.`.split("\n").map(r=>{const[m,n,v,l,w,y,seat,km,eng,s,desc,t]=r.split("|");return{m,n,v,l:+l,w:+w,y,seat,km,eng,s,desc,t,id:m==="Other"?n:m+" "+n}});
+const TABS=["Aircraft","Photos","My collection","Flight number"];
+let tab=0,maker=null,sel=null,chip=null,q="",flown=[];
+try{flown=JSON.parse(localStorage.getItem("flown"))||[]}catch(e){}
+const view=document.getElementById("view"),nav=document.getElementById("nav");
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const btn=(text,fn,cls="")=>el("button",{textContent:text,onclick:fn,className:cls});
+function plane(p){
+const h=p.l/2,s=p.w/2,path=p.eng.startsWith("Turbo")?`M${-s} ${-h*.2}H${s}V${h*.05}H${-s}ZM${-s*.4} ${h*.75}H${s*.4}V${h}H${-s*.4}Z`:p.n==="Concorde"?`M0 ${-h*.5}L${s} ${h*.6}H${-s}Z`:`M0 ${-h*.3}L${s} ${h*.25}V${h*.36}L0 ${h*.12}L${-s} ${h*.36}V${h*.25}ZM0 ${h*.65}L${s*.36} ${h*.92}V${h}L0 ${h*.9}L${-s*.36} ${h}V${h*.92}Z`;
+const box=el("div");box.innerHTML=`<svg viewBox="-45 -42 90 84" aria-hidden="true"><path d="${path}"/><rect x="-2.6" y="${-h}" width="5.2" height="${p.l}" rx="2.6"/></svg>`;return box}
+function open(p){sel=p;tab=0;maker=p.m;render()}
+function hero(p){const box=plane(p);getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]))}).catch(()=>{});return box}
+function detail(p){
+const on=flown.includes(p.id);
+const h=t=>el("h2",{textContent:t}),txt=t=>el("p",{textContent:t});
+const stats=[["Seats",p.seat],["Range","about "+p.km+" km"],["Length",p.l+" m"],["Wingspan",p.w+" m"],["Engines",p.eng.split(" ").reverse().join(" × ")],["First flight",p.y]];
+view.append(el("h1",{textContent:p.id}),hero(p),
+el("div",{className:"stats"},...stats.map(([k,v])=>el("div",{className:"card"},el("small",{className:"sub",textContent:k}),el("div",{textContent:v})))),
+el("p",{className:"sub",textContent:`좌석·range·크기는 ${p.v} 기준의 대략적인 값이고, First flight는 series 기준이에요.`}),
+h("Overview"),txt(p.desc),h("Fun fact"),txt(p.t),h("Variants"),txt(p.s),
+h("Size comparison"),txt(`747-8 길이의 ${Math.round(p.l/76.3*100)}%`),el("progress",{max:76.3,value:p.l,ariaLabel:"Length comparison"}),
+el("div",{className:"row"},btn("Pictures",()=>{chip=p;q="";tab=1;render()},"go"),btn(on?"Flown ✓":"Mark as flown",()=>{flown=on?flown.filter(x=>x!==p.id):[...flown,p.id];try{localStorage.setItem("flown",JSON.stringify(flown))}catch(e){}render()})))}
+// 1) Cloudflare Worker 주소를 여기에 넣으세요 (끝에 / 없이)
+const WORKER="";
+const photoCache={};
+const plain=h=>new DOMParser().parseFromString(h||"","text/html").body.textContent.trim();
+function getPhotos(p){
+if(!photoCache[p.id]){
+const name=p.n==="Dash 8"?"Dash 8 Q400":p.m==="Other"?p.n:p.m+" "+(p.n.startsWith("A320")?"A320":p.v);
+const u="https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrnamespace:6,gsrlimit:6,gsrsearch:name+" filetype:bitmap -cockpit -cabin -interior -engine -seat",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:640});
+photoCache[p.id]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).map(x=>x.imageinfo[0])).catch(e=>{delete photoCache[p.id];throw e})}
+return photoCache[p.id]}
+function figure(i){const m=i.extmetadata||{};return el("figure",{},el("img",{src:i.thumburl,alt:plain(m.ObjectName?.value),loading:"lazy"}),
+el("figcaption",{},el("a",{href:i.descriptionurl,target:"_blank",rel:"noopener",textContent:`사진: ${plain(m.Artist?.value)||"작자 미상"} / ${m.LicenseShortName?.value||"라이선스 확인"} / Wikimedia Commons`})))}
+const VARS={"A300":"A300B2,A300B4,A300-600","737":"737-100,737-200,737-300,737-400,737-500,737-600,737-700,737-800,737-900,737 MAX 7,737 MAX 8,737 MAX 9,737 MAX 10","747":"747-100,747-200,747-300,747SP,747-400,747-8","CRJ100/200":"CRJ100,CRJ200","CRJ700 series":"CRJ550,CRJ700,CRJ705,CRJ900,CRJ1000","ERJ family":"ERJ135,ERJ140,ERJ145","Dash 8":"Dash 8-100,Dash 8-200,Dash 8-300,Dash 8 Q400","MD-80":"MD-81,MD-82,MD-83,MD-87,MD-88","MD-11":"MD-11,MD-11ER,MD-11F"};
+const variants=p=>VARS[p.n]?VARS[p.n].split(","):p.s.split(", ").map(x=>x.startsWith("-")?p.n+x:x);
+function photos(){
+const input=el("input",{type:"search",placeholder:"Search aircraft (e.g. 747)",value:q,ariaLabel:"Search aircraft"}),chips=el("div",{id:"chip"}),grid=el("div",{className:"grid"});
+if(chip){const b=btn(chip.id+" ✕",()=>{chip=null;render()});b.ariaLabel=chip.id+" 태그 지우기";chips.append(b)}
+const load=(box,p,n)=>getPhotos(p).then(a=>box.replaceChildren(...(a.length?a.slice(0,n).map(figure):[el("small",{textContent:"사진이 없어요"})]))).catch(()=>box.replaceChildren(el("small",{textContent:"사진을 불러오지 못했어요"})));
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);load(e.target,e.target.p,1)}}));
+const fill=()=>{seen.disconnect();
+if(chip){const box=el("div",{className:"gallery",textContent:"사진 불러오는 중…"});grid.className="";grid.replaceChildren(box);load(box,chip,6);
+const names=variants(chip);
+if(names.length>1){const list=el("div",{className:"vars"}),sub=el("div",{className:"gallery"});
+const more=btn("More",()=>{more.remove();list.append(...names.map(n=>{const b=btn(n,()=>{[...list.children].forEach(x=>x.setAttribute("aria-pressed",x===b));sub.textContent="사진 불러오는 중…";const p=chip;load(sub,{id:p.id+" "+n,m:p.m,n,v:n},6)});return b}))},"more");
+grid.append(more,list,sub)}
+return}
+const list=P.filter(p=>(p.id+p.s).toLowerCase().includes(q.trim().toLowerCase()));
+grid.replaceChildren(...list.map(p=>{const box=el("div",{textContent:"…"});box.p=p;seen.observe(box);const b=btn(p.id,()=>{chip=p;render()});return el("div",{className:"card"},box,b)}));
+if(!list.length)grid.append(el("p",{textContent:"맞는 기종이 없어요. 다른 이름으로 검색해 보세요."}))};
+input.oninput=()=>{q=input.value;chip=null;chips.replaceChildren();grid.className="grid";fill()};
+view.append(el("h1",{textContent:"Aircraft photos"}),input,chips,grid);fill()}
+const MATCH=[[/A220|BD-?500/i,"A220"],[/A300/i,"A300"],[/A310/i,"A310"],[/A3(18|19|20|21)/i,"A320 family"],[/A330/i,"A330"],[/A340/i,"A340"],[/A350/i,"A350"],[/A380/i,"A380"],[/Boeing.*(7[0-8]7)/i,null],[/CRJ.?(100|200)/i,"CRJ100/200"],[/CRJ/i,"CRJ700 series"],[/E(mbraer )?-?19\d.?E2/i,"E-Jet E2"],[/Embraer.*1[79]\d/i,"E-Jet"],[/ATR.?72/i,"ATR 72"],[/ATR.?42/i,"ATR 42"],[/Dash|Q400/i,"Dash 8"],[/C919/i,"C919"],[/ARJ|C909/i,"C909"]];
+function findType(model){for(const[re,n]of MATCH){const m=(model||"").match(re);if(m)return P.find(p=>p.n===(n||m[1]))}}
+function flights(){
+const d=new Date(),today=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const no=el("input",{placeholder:"편명 (예: KE017)",ariaLabel:"편명"}),date=el("input",{type:"date",value:today,ariaLabel:"출발일"}),out=el("div");
+no.autocapitalize="characters";no.oninput=()=>{const at=no.selectionStart;no.value=no.value.replace(/[a-z]/g,c=>c.toUpperCase());no.setSelectionRange(at,at)};
+const go=btn("Search",async()=>{
+const n=no.value.replace(/\s/g,"").toUpperCase();
+if(!/^[A-Z0-9]{2,3}\d{1,4}[A-Z]?$/.test(n)){out.textContent="편명을 확인해 주세요. 예: KE017";return}
+if(!WORKER){out.textContent="아직 서버 주소가 설정되지 않았어요.";return}
+go.disabled=true;out.textContent="찾는 중…";
+try{const r=await fetch(`${WORKER}/flight?no=${n}&date=${date.value}`),j=await r.json();
+if(!r.ok)throw new Error(j.error);
+if(!j.length)out.textContent="해당 날짜의 운항 정보를 찾지 못했어요.";
+else out.replaceChildren(...j.map(f=>{const t=findType(f.model);return el("div",{className:"card"},el("p",{textContent:`${f.airline} ${n}: ${f.from} → ${f.to}`}),el("p",{textContent:`기종: ${f.model||"정보 없음"}${f.reg?" ("+f.reg+")":""}`}),...(t?[btn(t.id+" 정보 보기",()=>open(t),"go")]:[]))}),el("p",{className:"sub",textContent:"Flight data: AeroDataBox"}))}
+catch(e){out.textContent=e.message==="limit"?"오늘 검색 한도를 다 썼어요. 내일 다시 시도해 주세요.":"조회하지 못했어요. 잠시 후 다시 시도해 주세요."}
+go.disabled=false},"go");
+view.append(el("h1",{textContent:"Find by flight number"}),no,date,el("div",{className:"row"},go),out)}
+function render(){
+nav.replaceChildren(btn("AirInfo",()=>{tab=0;sel=maker=chip=null;q="";render();scrollTo(0,0)},"brand"),...TABS.map((t,i)=>{const b=btn(t,()=>{tab=i;sel=maker=chip=null;q="";render()});b.setAttribute("aria-pressed",i===tab);return b}));
+view.replaceChildren();
+const list=a=>el("div",{className:"grid"},...a.map(p=>btn(p.n,()=>open(p))));
+if(tab===0){
+if(sel){view.append(btn("‹ List",()=>{sel=null;render()}));detail(sel)}
+else if(maker)view.append(btn("‹ Manufacturers",()=>{maker=null;render()}),el("h1",{textContent:maker}),list(P.filter(p=>p.m===maker)));
+else view.append(el("h1",{textContent:"Choose a manufacturer"}),el("div",{className:"grid"},...[...new Set(P.map(p=>p.m))].map(m=>btn(m,()=>{maker=m;render()}))))}
+else if(tab===1)photos();
+else if(tab===2){const mine=P.filter(p=>flown.includes(p.id));view.append(el("h1",{textContent:"My collection"}),mine.length?list(mine):el("p",{textContent:"Mark aircraft you have flown on the Aircraft screen and they appear here."}))}
+else flights();}
+let sx=null,sy=0;
+addEventListener("touchstart",e=>{sx=e.touches.length===1&&!e.target.closest("input")?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{
+if(sx===null)return;
+const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,next=tab+(dx<0?1:-1);
+sx=null;
+if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||next<0||next>=TABS.length)return;
+tab=next;sel=maker=chip=null;q="";render();scrollTo(0,0);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)view.animate([{transform:`translateX(${dx<0?100:-100}%)`,opacity:.3},{transform:"translateX(0)",opacity:1}],{duration:320,easing:"cubic-bezier(.22,.8,.3,1)"})},{passive:true});
+render();
+</script>
+</body>
+</html>
