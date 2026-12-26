@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aircraft Guide</title>
 <meta name="claude:search" content="An aircraft guide organized by manufacturer. Look up specs and trivia, search types on the photo screen, and collect the aircraft you have flown.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:ital,wght@0,600;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Noto+Sans+KR:wght@400;700&family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:ital,wght@0,600;1,600&display=swap">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f5f7fa;--card:#fff;--ink:#0b2341;--sub:#5d6f86;--line:#dde4ed;--acc:#1457d9;--on:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#081424;--card:#102138;--ink:#eaf1fb;--sub:#93a8c4;--line:#213855;--acc:#7fb0ff;--on:#081424}}
@@ -73,6 +73,64 @@ html,body{overflow-x:clip}
 #chip button{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:99px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .vars[hidden]{display:none}
 #chip{align-items:center}
+.pop{margin-top:16px;animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+button:disabled{opacity:.6}
+.vault{background:linear-gradient(135deg,#0b1a30,#1b3357);color:#f4ecd8;border:1px solid #c9a75c;border-radius:14px;padding:22px 18px;text-align:center;box-shadow:0 10px 30px rgba(6,16,32,.25),inset 0 0 0 4px rgba(201,167,92,.14);margin:12px 0 18px}
+.vault small{letter-spacing:.3em;color:#d9bd7a;font-size:.7rem}
+.vault h1{font-family:Georgia,"Nanum Myeongjo",serif;font-style:normal;font-weight:500;border:0;padding:0;margin:6px 0 10px}
+.coin{display:inline-block;border:1px solid #c9a75c;border-radius:99px;padding:4px 18px;color:#e9d29a;font-weight:600;font-variant-numeric:tabular-nums}
+.vault~.row .go,.vault~input+p+.row .go{clip-path:none;border-radius:99px;background:linear-gradient(135deg,#e6cc8c,#b8933f);border-color:#b8933f;color:#14213a;min-height:52px}
+.vault~.row button,.vault~.vars button,.vault~input{border-radius:99px}
+.vault~.pop{border:1px solid #c9a75c;border-radius:14px;box-shadow:0 8px 24px rgba(6,16,32,.18)}
+.shot{margin:10px 0;min-height:40px}
+.vault~.row .white,.vault~div .white{background:#fff;color:#14213a;border:1px solid #cbd3df;border-radius:99px;min-height:48px}
+.vault~div input{border-radius:99px;margin-top:10px}
+.vault~.row+.row{margin-top:12px}
+button.reset{font-size:.75rem;padding:4px 12px;border-radius:99px;background:none;color:var(--sub)}
+.badge{display:block;font-weight:700;font-size:1rem}
+.cut{font-family:Outfit,"Noto Sans KR",system-ui,sans-serif;position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 30px;overflow:auto;text-align:center;color:#fff;--sub:#c8d4ee;background:radial-gradient(circle at 25% 20%,#27447f,transparent 50%),radial-gradient(circle at 80% 80%,#452b70,transparent 50%),#050a16}
+.cut small{opacity:.65}
+.cut a{color:#c8d4ee}
+.cut button{min-width:160px;padding:10px 24px;border-radius:99px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+.cut h2{margin:0;font-size:1.5rem}
+.cut .shot{width:min(100%,520px)}
+.cut .tier{color:var(--c);font-size:2rem;font-weight:700;letter-spacing:.12em;text-shadow:0 0 20px var(--c)}
+.cut.end>*{animation:pop .5s ease-out}
+.cut.big img{border:2px solid var(--c);box-shadow:0 0 40px var(--c)}
+.reel{background:rgba(255,255,255,.07);border-block:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);position:relative;align-self:stretch;margin:0 -20px;height:200px;overflow:hidden;flex:none}
+.reel::before,.reel::after{content:"";position:absolute;left:calc(50% - 2px);width:4px;height:12px;border-radius:4px;background:#e9d29a;box-shadow:0 0 10px #e9d29a}
+.reel::before{top:0}
+.reel::after{bottom:0}
+.strip{position:absolute;left:50%;top:25px;display:flex;gap:12px}
+.rcard{flex:none;width:120px;height:150px;display:flex;align-items:center;padding:8px;border:3px solid;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(160,175,200,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:transform .3s}
+.cut .rcard svg{height:100px;fill:#fff}
+.rcard.win{transform:scale(1.1);box-shadow:0 0 24px var(--c),inset 0 1px 0 rgba(255,255,255,.5)}
+.star{width:130px;height:130px;background:var(--c);filter:drop-shadow(0 0 24px var(--c));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.stage{position:relative;width:260px;height:220px;filter:drop-shadow(0 0 14px var(--c))}
+.stage svg{fill:#000;stroke:var(--c);stroke-width:.5}
+.bit{position:absolute;inset:0}
+.flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:flash .7s forwards}
+@keyframes flash{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cut.end>*{animation:none}}
+.reel{width:318px;max-width:100%;height:180px;margin:0;align-self:center;border:1px solid rgba(255,255,255,.3);border-radius:34px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 30px rgba(160,190,255,.3);animation:beat 1.6s ease-in-out infinite}
+.reel.still{animation:none}
+.strip{top:22px;gap:10px}
+.rcard{width:96px;height:135px;border-radius:22px}
+.cut .rcard svg{height:84px}
+@keyframes beat{0%,45%,100%{transform:scale(1)}15%{transform:scale(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 70px 14px rgba(160,190,255,.55)}30%{transform:scale(1.01)}38%{transform:scale(1.035)}}
+.reel{border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse 50% 50%,rgba(190,160,255,.12),transparent);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.rcard{border-width:1.5px;border-radius:16px;background:linear-gradient(170deg,#232a38,#11151f);box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.cut .rcard svg{fill:#e6eaf2}
+.rcard.win{box-shadow:0 0 14px var(--c)}
+@keyframes beat{0%,45%,100%{transform:scale(1);filter:brightness(1)}15%{transform:scale(1.018);filter:brightness(1.08)}30%{transform:scale(1.004)}38%{transform:scale(1.012);filter:brightness(1.04)}}
+.cut:not(.end){background:radial-gradient(ellipse 80% 45% at 50% 48%,rgba(160,170,190,.22),transparent 70%),linear-gradient(#15171c,#08090b)}
+.cut:not(.end)::before,.cut:not(.end)::after{content:"";position:fixed;left:0;top:0;width:1.5px;height:1.5px;border-radius:50%;z-index:-1;pointer-events:none;animation:twinkle 2.6s ease-in-out infinite alternate}
+.cut:not(.end)::before{box-shadow:43vw 21vh 0 #cfe0ff,85vw 8vh 0 #fff,70vw 14vh 0 rgba(255,255,255,.6),76vw 9vh 0 #fff,6vw 13vh 0 #cfe0ff,55vw 10vh 0 #fff,13vw 72vh 0 #cfe0ff,9vw 74vh 0 #fff,30vw 82vh 0 #fff,75vw 76vh 0 #cfe0ff,8vw 30vh 0 #fff,73vw 19vh 0 rgba(255,255,255,.6),55vw 20vh 0 #fff,75vw 41vh 0 #fff,15vw 76vh 0 #fff,49vw 14vh 0 #fff,74vw 9vh 0 #fff,65vw 89vh 0 #cfe0ff,42vw 61vh 0 #cfe0ff,48vw 40vh 0 #fff,25vw 91vh 0 #fff,12vw 75vh 0 rgba(255,255,255,.6),69vw 65vh 0 rgba(255,255,255,.6),95vw 59vh 0 rgba(255,255,255,.6),79vw 11vh 0 #fff,67vw 55vh 0 #fff,98vw 45vh 0 #fff,64vw 55vh 0 #fff,87vw 11vh 0 rgba(255,255,255,.6),45vw 90vh 0 rgba(255,255,255,.6),78vw 65vh 0 #cfe0ff,10vw 13vh 0 rgba(255,255,255,.6),62vw 91vh 0 #fff,9vw 95vh 0 rgba(255,255,255,.6),84vw 75vh 0 #cfe0ff}
+.cut:not(.end)::after{box-shadow:38vw 93vh 0 #cfe0ff,87vw 46vh 0 #fff,61vw 47vh 0 #fff,80vw 16vh 0 #cfe0ff,9vw 29vh 0 rgba(255,255,255,.6),18vw 96vh 0 #fff,52vw 52vh 0 #cfe0ff,12vw 23vh 0 #cfe0ff,53vw 72vh 0 rgba(255,255,255,.6),19vw 57vh 0 rgba(255,255,255,.6),92vw 55vh 0 rgba(255,255,255,.6),89vw 50vh 0 #fff,21vw 12vh 0 #fff,21vw 31vh 0 #fff,3vw 64vh 0 #fff,35vw 38vh 0 #fff,20vw 55vh 0 rgba(255,255,255,.6),80vw 74vh 0 rgba(255,255,255,.6),18vw 90vh 0 #fff,60vw 89vh 0 #cfe0ff,52vw 53vh 0 #cfe0ff,15vw 63vh 0 #cfe0ff,9vw 26vh 0 #fff,28vw 58vh 0 #fff,16vw 45vh 0 #fff,15vw 2vh 0 #fff,70vw 14vh 0 rgba(255,255,255,.6),80vw 5vh 0 #fff,28vw 80vh 0 #cfe0ff,21vw 83vh 0 rgba(255,255,255,.6),46vw 79vh 0 rgba(255,255,255,.6),62vw 17vh 0 #fff,64vw 61vh 0 #cfe0ff,63vw 41vh 0 #fff,20vw 15vh 0 rgba(255,255,255,.6);animation-duration:3.8s;animation-delay:-1.9s}
+@keyframes twinkle{from{opacity:.2}to{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.cut:not(.end)::before,.cut:not(.end)::after{animation:none}}
 </style>
 </head>
 <body>
@@ -112,7 +170,7 @@ Lockheed|L-1011|L-1011-1|54.2|47.3|1970|250–400|5,000|Jet 3|-1, -100, -200, -5
 COMAC|C909|ARJ21-700|33.5|27.3|2008|78–90|2,200|Jet 2|-700|중국의 regional jet예요.|2024년에 ARJ21에서 C909로 이름이 바뀌었어요.
 COMAC|C919|C919|38.9|35.8|2017|158–192|4,100|Jet 2|C919|중국의 single-aisle 여객기예요.|A320, 737과 같은 급의 크기예요.
 Other|Concorde|Concorde|61.7|25.6|1969|about 100|7,200|Jet 4|영국·프랑스 공동 개발|supersonic 여객기예요.|음속의 약 2배로 날았고 2003년에 퇴역했어요.`.split("\n").map(r=>{const[m,n,v,l,w,y,seat,km,eng,s,desc,t]=r.split("|");return{m,n,v,l:+l,w:+w,y,seat,km,eng,s,desc,t,id:m==="Other"?n:m+" "+n}});
-const TABS=["Aircraft","Photos","My collection","Flight number"];
+const TABS=["Aircraft","Photos","My collection","Games"];
 let tab=0,maker=null,sel=null,chip=null,q="",flown=[];
 try{flown=JSON.parse(localStorage.getItem("flown"))||[]}catch(e){}
 const view=document.getElementById("view"),nav=document.getElementById("nav");
@@ -120,9 +178,12 @@ function el(tag,props={},...kids){const e=Object.assign(document.createElement(t
 const btn=(text,fn,cls="")=>el("button",{textContent:text,onclick:fn,className:cls});
 function plane(p){
 const h=p.l/2,s=p.w/2,path=p.eng.startsWith("Turbo")?`M${-s} ${-h*.2}H${s}V${h*.05}H${-s}ZM${-s*.4} ${h*.75}H${s*.4}V${h}H${-s*.4}Z`:p.n==="Concorde"?`M0 ${-h*.5}L${s} ${h*.6}H${-s}Z`:`M0 ${-h*.3}L${s} ${h*.25}V${h*.36}L0 ${h*.12}L${-s} ${h*.36}V${h*.25}ZM0 ${h*.65}L${s*.36} ${h*.92}V${h}L0 ${h*.9}L${-s*.36} ${h}V${h*.92}Z`;
-const box=el("div");box.innerHTML=`<svg viewBox="-45 -42 90 84" aria-hidden="true"><path d="${path}"/><rect x="-2.6" y="${-h}" width="5.2" height="${p.l}" rx="2.6"/></svg>`;return box}
+const n=parseInt(p.eng.split(" ")[1])||2,turbo=p.eng.startsWith("Turbo"),rear=["CRJ100/200","CRJ700 series","Global 7500","ERJ family","717","727","MD-80","C909"].includes(p.n);
+const at=rear?[[-.09,.62],[.09,.62]].concat(n===3?[[0,.82]]:[]):n===4?[[-.32,-.02],[.32,-.02],[-.6,.08],[.6,.08]]:n===3?[[-.34,-.04],[.34,-.04],[0,.82]]:[[-.32,turbo?-.3:-.02],[.32,turbo?-.3:-.02]];
+const engines=p.n==="Concorde"?"":at.map(([x,y])=>`<rect x="${x*s-1.7}" y="${y*h-4}" width="3.4" height="8" rx="1.7"/>`).join("");
+const box=el("div");box.innerHTML=`<svg viewBox="-45 -42 90 84" aria-hidden="true"><path d="${path}"/><rect x="-2.6" y="${-h}" width="5.2" height="${p.l}" rx="2.6"/>${engines}</svg>`;return box}
 function open(p){sel=p;tab=0;maker=p.m;render()}
-function hero(p){const box=plane(p);getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]))}).catch(()=>{});return box}
+function hero(p){const box=p.l?plane(p):el("div",{textContent:"사진 불러오는 중…"});getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]))}).catch(()=>{});return box}
 function detail(p){
 const on=flown.includes(p.id);
 const h=t=>el("h2",{textContent:t}),txt=t=>el("p",{textContent:t});
@@ -133,8 +194,6 @@ el("p",{className:"sub",textContent:`좌석·range·크기는 ${p.v} 기준의 �
 h("Overview"),txt(p.desc),h("Fun fact"),txt(p.t),h("Variants"),txt(p.s),
 h("Size comparison"),txt(`747-8 길이의 ${Math.round(p.l/76.3*100)}%`),el("progress",{max:76.3,value:p.l,ariaLabel:"Length comparison"}),
 el("div",{className:"row"},btn("Pictures",()=>{chip=p;q="";tab=1;render()},"go"),btn(on?"Flown ✓":"Mark as flown",()=>{flown=on?flown.filter(x=>x!==p.id):[...flown,p.id];try{localStorage.setItem("flown",JSON.stringify(flown))}catch(e){}render()})))}
-// 1) Cloudflare Worker 주소를 여기에 넣으세요 (끝에 / 없이)
-const WORKER="";
 const photoCache={};
 const plain=h=>new DOMParser().parseFromString(h||"","text/html").body.textContent.trim();
 const goodTitle=(title,name)=>{const num=name.match(/Boeing (7[0-8]7)/);
@@ -166,26 +225,102 @@ grid.replaceChildren(...list.map(p=>{const box=el("div",{textContent:"…"});box
 if(!list.length)grid.append(el("p",{textContent:"맞는 기종이 없어요. 다른 이름으로 검색해 보세요."}))};
 input.oninput=()=>{q=input.value;chip=null;chips.replaceChildren();grid.className="grid";fill()};
 view.append(el("h1",{textContent:"Aircraft photos"}),input,chips,grid);fill()}
-const MATCH=[[/A220|BD-?500/i,"A220"],[/A300/i,"A300"],[/A310/i,"A310"],[/A3(18|19|20|21)/i,"A320 family"],[/A330/i,"A330"],[/A340/i,"A340"],[/A350/i,"A350"],[/A380/i,"A380"],[/Boeing.*(7[0-8]7)/i,null],[/CRJ.?(100|200)/i,"CRJ100/200"],[/CRJ/i,"CRJ700 series"],[/E(mbraer )?-?19\d.?E2/i,"E-Jet E2"],[/Embraer.*1[79]\d/i,"E-Jet"],[/ATR.?72/i,"ATR 72"],[/ATR.?42/i,"ATR 42"],[/Dash|Q400/i,"Dash 8"],[/C919/i,"C919"],[/ARJ|C909/i,"C909"]];
-function findType(model){for(const[re,n]of MATCH){const m=(model||"").match(re);if(m)return P.find(p=>p.n===(n||m[1]))}}
-function flights(){
-const d=new Date(),today=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const no=el("input",{placeholder:"편명 (예: KE017)",ariaLabel:"편명"}),date=el("input",{type:"date",value:today,ariaLabel:"출발일"}),out=el("div");
-no.autocapitalize="characters";no.oninput=()=>{const at=no.selectionStart;no.value=no.value.replace(/[a-z]/g,c=>c.toUpperCase());no.setSelectionRange(at,at)};
-const go=btn("Search",async()=>{
-const n=no.value.replace(/\s/g,"").toUpperCase();
-if(!/^[A-Z0-9]{2,3}\d{1,4}[A-Z]?$/.test(n)){out.textContent="편명을 확인해 주세요. 예: KE017";return}
-if(!WORKER){out.textContent="아직 서버 주소가 설정되지 않았어요.";return}
-go.disabled=true;out.textContent="찾는 중…";
-try{const r=await fetch(`${WORKER}/flight?no=${n}&date=${date.value}`),j=await r.json();
-if(!r.ok)throw new Error(j.error);
-if(!j.length)out.textContent="해당 날짜의 운항 정보를 찾지 못했어요.";
-else out.replaceChildren(...j.map(f=>{const t=findType(f.model);return el("div",{className:"card"},el("p",{textContent:`${f.airline} ${n}: ${f.from} → ${f.to}`}),el("p",{textContent:`기종: ${f.model||"정보 없음"}${f.reg?" ("+f.reg+")":""}`}),...(t?[btn(t.id+" 정보 보기",()=>open(t),"go")]:[]))}),el("p",{className:"sub",textContent:"Flight data: AeroDataBox"}))}
-catch(e){out.textContent=e.message==="limit"?"오늘 검색 한도를 다 썼어요. 내일 다시 시도해 주세요.":"조회하지 못했어요. 잠시 후 다시 시도해 주세요."}
-go.disabled=false},"go");
-view.append(el("h1",{textContent:"Find by flight number"}),no,date,el("div",{className:"row"},go),out)}
+let game=null,save={coins:100,cards:[]},result=null,quiz=null;
+try{save=JSON.parse(localStorage.getItem("game"))||save}catch(e){}
+const keep=()=>{try{localStorage.setItem("game",JSON.stringify(save))}catch(e){}};
+const COST=50,TIERS=[["전설",0.2,150],["영웅",3,60],["희귀",12,30],["일반",84.8,15]];
+const special=(id,v,note)=>({id,m:"Other",n:v,v,note});
+const MIL={"전설":"Boeing VC-25|미국 대통령 전용기 VC-25A는 2대예요.;B-29 Superfortress|비행 가능한 기체가 2대 정도예요.;Martin WB-57|NASA가 3대 정도를 운용해요.",
+"영웅":"Boeing E-4B|공중 지휘기로 4대예요.",
+"희귀":"Lockheed SR-71|퇴역한 초고속 정찰기예요.;Northrop B-2 Spirit|약 20대만 있는 stealth 폭격기예요.;Lockheed F-117|퇴역한 stealth 공격기예요.;Lockheed U-2|수십 대만 남은 고고도 정찰기예요.;Grumman F-14|미국에서는 퇴역한 가변익 전투기예요.;Rockwell B-1B|수십 대 규모의 가변익 폭격기예요.",
+"일반":"F-16 Fighting Falcon|여러 나라가 쓰는 전투기예요.;McDonnell Douglas F-15|대표적인 제공 전투기예요.;McDonnell Douglas F/A-18|항공모함에서도 쓰는 전투공격기예요.;Lockheed Martin F-35|stealth 다목적 전투기예요.;Lockheed C-130|오래 쓰이는 turboprop 수송기예요.;Boeing C-17|대형 jet 수송기예요."};
+const OLD=["737-100","737-200","747-100","747-200","747-300","747SP","A300B2","A300B4","A340-200","A340-500"];
+function civil(){return P.flatMap(p=>{
+const tier=["Concorde","707","L-1011","DC-10","727"].includes(p.n)?"희귀":"일반",v=p.m==="Other"?[]:variants(p);
+if(v.length<2)return[{...p,note:p.t,tier}];
+return v.map(n=>({id:p.m+" "+n,m:p.m,n,v:n,note:p.desc,tier:OLD.includes(n)?"희귀":tier}))})}
+function pool(t){
+const mil=MIL[t].split(";").map(x=>{const[n,note]=x.split("|");return special(n,n,note)});
+if(t==="전설")return[special("Stratolaunch Roc","Stratolaunch Roc","1대뿐인, 동체가 2개인 초대형기예요."),special("Super Guppy","NASA Super Guppy","운항 중인 기체는 NASA의 1대뿐이에요."),...mil];
+if(t==="영웅")return[special("Dreamlifter","Boeing Dreamlifter","747을 개조한 화물기로 4대가 만들어졌어요."),special("BelugaXL","Airbus BelugaXL","부품 운송기로 6대가 만들어졌어요."),...mil];
+return[...civil().filter(x=>x.tier===t),...mil]}
+function draw(){
+if(save.coins<COST)return;
+let r=Math.random()*100,tier=TIERS.find(t=>(r-=t[1])<0)||TIERS[3];
+const a=pool(tier[0]),p=a[Math.floor(Math.random()*a.length)],dup=save.cards.includes(p.id);
+save.coins-=COST;if(dup)save.coins+=tier[2];else save.cards.push(p.id);
+result={p,tier,dup};keep();render();cutscene(p,tier[0])}
+const todayKey=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const freeLeft=()=>save.day===todayKey()?2-save.free:2;
+function photoBox(p){const box=el("div",{className:"shot",textContent:"사진 불러오는 중…"});getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]));else box.textContent="이 기체는 사진을 찾지 못했어요."}).catch(()=>box.textContent="사진을 불러오지 못했어요.");return box}
+function startQuiz(bet){
+if(bet===0){const left=freeLeft();if(left<1)return;save.free=3-left;save.day=todayKey()}
+else if(!Number.isInteger(bet)||bet<1||save.coins<bet)return;save.coins-=bet;keep();newQuiz(bet);render()}
+const EN={"전설":"LEGENDARY","영웅":"EPIC","희귀":"RARE","일반":"COMMON"},odds=t=>"1 in "+Math.round(100/t[1]*10)/10;
+const GLOW={"전설":"#ffd257","영웅":"#b678ff","희귀":"#4fb8ff","일반":"#cfd8e6"};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function cutscene(p,tier){
+const o=el("div",{className:"cut"});let done=false;
+o.style.setProperty("--c",GLOW[tier]);
+["touchstart","touchend"].forEach(t=>o.addEventListener(t,e=>e.stopPropagation()));
+const end=()=>{if(done)return;done=true;o.className="cut end "+(tier==="전설"||tier==="영웅"?"big":"");
+o.replaceChildren(el("div",{className:"tier",textContent:EN[tier]}),el("div",{textContent:odds(TIERS.find(t=>t[0]===tier))}),el("h2",{textContent:p.id}),photoBox(p),el("p",{textContent:p.note}),btn("확인",()=>o.remove(),"ok"))};
+document.body.append(o);getPhotos(p).catch(()=>{});
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return end();
+o.onclick=end;
+const cards=Array.from({length:25},(_,i)=>{const q=i===20&&p.l?p:P[Math.floor(Math.random()*P.length)],c=plane(q);c.className="rcard";
+let r=Math.random()*100;c.style.borderColor=GLOW[i===20?tier:(TIERS.find(t=>(r-=t[1])<0)||TIERS[3])[0]];return c});
+const strip=el("div",{className:"strip"},...cards),reel=el("div",{className:"reel"},strip);
+o.replaceChildren(reel,el("small",{textContent:"화면을 누르면 건너뛰기"}));
+strip.animate([{transform:"translateX(-48px)"},{transform:`translateX(-${20*106+48}px)`}],{duration:6400,easing:"cubic-bezier(.1,.6,.2,1)",fill:"forwards"});
+await wait(6500);
+if(!done){reel.className="reel still";cards[20].className="rcard win";await wait(500)}
+await wait(400);
+if(!done&&tier!=="일반"){const star=el("div",{className:"star"});o.replaceChildren(star);
+star.animate([{transform:"scale(0) rotate(0deg)"},{transform:"scale(1) rotate(180deg)",offset:.7},{transform:"scale(9) rotate(270deg)",opacity:0}],{duration:1400,easing:"ease-in",fill:"forwards"});await wait(1350)}
+if(!done&&(tier==="전설"||tier==="영웅")){
+const shape=()=>plane(p.l?p:{n:/F-|SR-|B-2|B-1/.test(p.id)?"Concorde":"",l:64,w:58,eng:"Jet 2"});
+const stage=el("div",{className:"stage"},shape());o.replaceChildren(stage);
+await stage.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1)"}],{duration:700}).finished;
+await stage.animate([0,-9,10,-12,13,-15,16,0].map(x=>({transform:`translate(${x}px,${-x/3}px)`})),{duration:900}).finished;
+if(!done){const bits=[["0 0","50% 0"],["50% 0","100% 0"],["100% 0","100% 50%"],["100% 50%","100% 100%"],["100% 100%","50% 100%"],["50% 100%","0 100%"],["0 100%","0 50%"],["0 50%","0 0"]].map(([a,b],i)=>{
+const s=shape();s.className="bit";s.style.clipPath=`polygon(50% 50%,${a},${b})`;const g=(i+.5)*Math.PI/4-Math.PI*.75;
+s.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(g)*260}px,${Math.sin(g)*260}px) rotate(${i%2?70:-70}deg)`,opacity:0}],{duration:800,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});return s});
+stage.replaceChildren(...bits);o.append(el("div",{className:"flash"}));await wait(750)}}
+end()}
+function newQuiz(bet){
+const mix=[...P].sort(()=>Math.random()-.5),picks=[mix[0]];
+for(const p of mix){if(picks.length<4&&picks.every(x=>Math.abs(x.l-p.l)>5))picks.push(p)}
+quiz={bet,a:picks[0],opts:picks.sort(()=>Math.random()-.5),pick:null}}
+function games(){
+const go=g=>{game=g;result=quiz=null;render()},say=(t,c="")=>el("p",{textContent:t,className:c});
+if(game)view.append(btn("‹ Games",()=>go(null)));
+view.append(el("div",{className:"vault"},el("small",{textContent:"AIRINFO GAMES"}),el("h1",{textContent:game==="draw"?"Aircraft 뽑기":game==="quiz"?"항공기 퀴즈":"Games"}),el("div",{className:"coin",textContent:`${save.coins} COIN`})));
+if(!game){view.append(el("div",{className:"row"},btn("Aircraft 뽑기",()=>go("draw"),"go")),el("div",{className:"row"},btn("항공기 퀴즈",()=>go("quiz"),"go")));
+const input=el("input",{placeholder:"코드 입력",ariaLabel:"코드 입력",autocomplete:"off",autocapitalize:"characters"}),note=say("","sub");
+const panel=el("div",{hidden:true},input,el("div",{className:"row"},btn("확인",()=>{
+const h=btoa(unescape(encodeURIComponent(input.value.trim().toUpperCase())));
+if(h==="S0pZNTg=")save.coins+=201358;else if(h==="REVMRVRF")save.coins=0;else{note.textContent="맞지 않는 코드예요.";return}
+keep();render()},"white")),note);
+view.append(el("div",{className:"row"},btn("CODE",()=>{panel.hidden=!panel.hidden},"white")),panel)}
+else if(game==="draw"){
+const b=btn(`뽑기 (${COST} 코인)`,draw,"go");b.disabled=save.coins<COST;
+view.append(el("div",{className:"row"},b));
+if(b.disabled)view.append(say("코인이 부족해요. 항공기 퀴즈로 모아보세요.","sub"));
+if(result){const{p,tier,dup}=result;view.append(el("div",{className:"card pop"},el("small",{className:"badge",textContent:`${EN[tier[0]]} · ${odds(tier)}`,style:`color:${GLOW[tier[0]]}`}),el("h2",{textContent:p.id}),photoBox(p),say(p.note),say(dup?`중복이에요. ${tier[2]} 코인 환급`:"새 기체를 얻었어요!")))}
+view.append(say("확률: "+TIERS.map(t=>`${EN[t[0]]} ${t[1]}%`).join(", "),"sub"),say("중복 환급: "+TIERS.map(t=>`${EN[t[0]]} ${t[2]}`).join(", "),"sub"),say("남은 대수는 대략적인 값이에요.","sub"),el("h2",{textContent:"뽑은 기체"}),say(save.cards.join(", ")||"아직 없어요."));
+if(save.cards.length){let sure=false;const x=btn("뽑은 기체 초기화",()=>{if(!sure){sure=true;x.textContent="한 번 더 누르면 초기화";return}save.cards=[];result=null;keep();render()},"reset");view.append(x)}}
+else if(!quiz){
+const bet=el("input",{type:"number",inputMode:"numeric",min:1,max:save.coins,step:1,placeholder:"걸 코인 입력",ariaLabel:"걸 코인"}),warn=say("","sub");
+const start=btn("걸고 시작",()=>{const n=Number(bet.value);if(!Number.isInteger(n)||n<1||n>save.coins){warn.textContent=`1부터 ${save.coins}까지의 숫자를 입력해 주세요.`;return}startQuiz(n)},"go");
+start.disabled=save.coins<1;
+const free=btn(`무료 문제 +10 (오늘 ${freeLeft()}번 남음)`,()=>startQuiz(0));free.disabled=freeLeft()<1;
+view.append(say("맞히면 건 코인의 2배를 받고, 틀리면 잃어요."),bet,warn,el("div",{className:"row"},start),el("div",{className:"row"},free))}
+else{const{a,opts,pick,bet}=quiz,prize=bet?bet*2:10;
+view.append(say(bet?`건 코인: ${bet}`:"무료 문제"),plane(a),say("힌트: engine "+a.eng,"sub"),el("div",{className:"vars"},...opts.map(o=>{const b=btn(o.id,()=>{quiz.pick=o;if(o===a){save.coins+=prize;keep()}render()});b.disabled=!!pick;return b})));
+if(pick)view.append(say(pick===a?`정답! ${prize} 코인을 받았어요.`:`아쉬워요. 정답은 ${a.id}예요.`),el("div",{className:"row"},btn("다음 문제",()=>{quiz=null;render()},"go")))}}
 function render(){
-nav.replaceChildren(btn("AirInfo",()=>{tab=0;sel=maker=chip=null;q="";render();scrollTo(0,0)},"brand"),...TABS.map((t,i)=>{const b=btn(t,()=>{tab=i;sel=maker=chip=null;q="";render()});b.setAttribute("aria-pressed",i===tab);return b}));
+nav.replaceChildren(btn("AirInfo",()=>{tab=0;sel=maker=chip=game=null;q="";render();scrollTo(0,0)},"brand"),...TABS.map((t,i)=>{const b=btn(t,()=>{tab=i;sel=maker=chip=game=null;q="";render()});b.setAttribute("aria-pressed",i===tab);return b}));
 view.replaceChildren();
 const list=a=>el("div",{className:"grid"},...a.map(p=>btn(p.n,()=>open(p))));
 if(tab===0){
@@ -194,7 +329,7 @@ else if(maker)view.append(btn("‹ Manufacturers",()=>{maker=null;render()}),el(
 else view.append(el("h1",{textContent:"Choose a manufacturer"}),el("div",{className:"grid"},...[...new Set(P.map(p=>p.m))].map(m=>btn(m,()=>{maker=m;render()}))))}
 else if(tab===1)photos();
 else if(tab===2){const mine=P.filter(p=>flown.includes(p.id));view.append(el("h1",{textContent:"My collection"}),mine.length?list(mine):el("p",{textContent:"Mark aircraft you have flown on the Aircraft screen and they appear here."}))}
-else flights();}
+else games();}
 let sx=null,sy=0;
 addEventListener("touchstart",e=>{sx=e.touches.length===1&&!e.target.closest("input")?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{
@@ -202,7 +337,7 @@ if(sx===null)return;
 const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,next=tab+(dx<0?1:-1);
 sx=null;
 if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||next<0||next>=TABS.length)return;
-tab=next;sel=maker=chip=null;q="";render();scrollTo(0,0);
+tab=next;sel=maker=chip=game=null;q="";render();scrollTo(0,0);
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches)view.animate([{transform:`translateX(${dx<0?100:-100}%)`,opacity:.3},{transform:"translateX(0)",opacity:1}],{duration:320,easing:"cubic-bezier(.22,.8,.3,1)"})},{passive:true});
 render();
 </script>
