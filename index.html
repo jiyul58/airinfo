@@ -69,7 +69,10 @@ body{min-height:100vh}
 html,body{overflow-x:clip}
 .vars{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .vars button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
-.more{display:block;width:100%;margin-top:12px}
+#chip{display:flex;gap:8px;flex-wrap:wrap}
+#chip button{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:99px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.vars[hidden]{display:none}
+#chip{align-items:center}
 </style>
 </head>
 <body>
@@ -134,11 +137,13 @@ el("div",{className:"row"},btn("Pictures",()=>{chip=p;q="";tab=1;render()},"go")
 const WORKER="";
 const photoCache={};
 const plain=h=>new DOMParser().parseFromString(h||"","text/html").body.textContent.trim();
+const goodTitle=(title,name)=>{const num=name.match(/Boeing (7[0-8]7)/);
+return !/collage|montage|comparison|compilation|diagram|drawing|logo|model|\bE-[36]|KC-?135|AWACS/i.test(title)&&(!num||title.includes(num[1]))};
 function getPhotos(p){
 if(!photoCache[p.id]){
 const name=p.n==="Dash 8"?"Dash 8 Q400":p.m==="Other"?p.n:p.m+" "+(p.n.startsWith("A320")?"A320":p.v);
-const u="https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrnamespace:6,gsrlimit:6,gsrsearch:name+" filetype:bitmap -cockpit -cabin -interior -engine -seat",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:640});
-photoCache[p.id]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).map(x=>x.imageinfo[0])).catch(e=>{delete photoCache[p.id];throw e})}
+const u="https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrnamespace:6,gsrlimit:30,gsrsearch:name+" filetype:bitmap -cockpit -cabin -interior -engine -seat",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:640});
+photoCache[p.id]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(x=>goodTitle(x.title,name)).map(x=>x.imageinfo[0])).catch(e=>{delete photoCache[p.id];throw e})}
 return photoCache[p.id]}
 function figure(i){const m=i.extmetadata||{};return el("figure",{},el("img",{src:i.thumburl,alt:plain(m.ObjectName?.value),loading:"lazy"}),
 el("figcaption",{},el("a",{href:i.descriptionurl,target:"_blank",rel:"noopener",textContent:`사진: ${plain(m.Artist?.value)||"작자 미상"} / ${m.LicenseShortName?.value||"라이선스 확인"} / Wikimedia Commons`})))}
@@ -152,9 +157,9 @@ const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen
 const fill=()=>{seen.disconnect();
 if(chip){const box=el("div",{className:"gallery",textContent:"사진 불러오는 중…"});grid.className="";grid.replaceChildren(box);load(box,chip,6);
 const names=variants(chip);
-if(names.length>1){const list=el("div",{className:"vars"}),sub=el("div",{className:"gallery"});
-const more=btn("More",()=>{more.remove();list.append(...names.map(n=>{const b=btn(n,()=>{[...list.children].forEach(x=>x.setAttribute("aria-pressed",x===b));sub.textContent="사진 불러오는 중…";const p=chip;load(sub,{id:p.id+" "+n,m:p.m,n,v:n},6)});return b}))},"more");
-grid.append(more,list,sub)}
+if(names.length>1){const list=el("div",{className:"vars"});
+const more=btn("More",()=>{if(list.children.length){list.hidden=!list.hidden;return}list.append(...names.map(n=>{const b=btn(n,()=>{[...list.children].forEach(x=>x.setAttribute("aria-pressed",x===b));box.textContent="사진 불러오는 중…";const p=chip;load(box,{id:p.id+" "+n,m:p.m,n,v:n},6)});return b}))},"more");
+chips.append(more);grid.prepend(list)}
 return}
 const list=P.filter(p=>(p.id+p.s).toLowerCase().includes(q.trim().toLowerCase()));
 grid.replaceChildren(...list.map(p=>{const box=el("div",{textContent:"…"});box.p=p;seen.observe(box);const b=btn(p.id,()=>{chip=p;render()});return el("div",{className:"card"},box,b)}));
