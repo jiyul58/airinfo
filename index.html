@@ -67,6 +67,9 @@ input[type=date]{margin-top:8px}
 .card button{margin-top:6px}
 body{min-height:100vh}
 html,body{overflow-x:clip}
+.vars{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vars button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.more{display:block;width:100%;margin-top:12px}
 </style>
 </head>
 <body>
@@ -116,11 +119,12 @@ function plane(p){
 const h=p.l/2,s=p.w/2,path=p.eng.startsWith("Turbo")?`M${-s} ${-h*.2}H${s}V${h*.05}H${-s}ZM${-s*.4} ${h*.75}H${s*.4}V${h}H${-s*.4}Z`:p.n==="Concorde"?`M0 ${-h*.5}L${s} ${h*.6}H${-s}Z`:`M0 ${-h*.3}L${s} ${h*.25}V${h*.36}L0 ${h*.12}L${-s} ${h*.36}V${h*.25}ZM0 ${h*.65}L${s*.36} ${h*.92}V${h}L0 ${h*.9}L${-s*.36} ${h}V${h*.92}Z`;
 const box=el("div");box.innerHTML=`<svg viewBox="-45 -42 90 84" aria-hidden="true"><path d="${path}"/><rect x="-2.6" y="${-h}" width="5.2" height="${p.l}" rx="2.6"/></svg>`;return box}
 function open(p){sel=p;tab=0;maker=p.m;render()}
+function hero(p){const box=plane(p);getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]))}).catch(()=>{});return box}
 function detail(p){
 const on=flown.includes(p.id);
 const h=t=>el("h2",{textContent:t}),txt=t=>el("p",{textContent:t});
 const stats=[["Seats",p.seat],["Range","about "+p.km+" km"],["Length",p.l+" m"],["Wingspan",p.w+" m"],["Engines",p.eng.split(" ").reverse().join(" × ")],["First flight",p.y]];
-view.append(el("h1",{textContent:p.id}),plane(p),
+view.append(el("h1",{textContent:p.id}),hero(p),
 el("div",{className:"stats"},...stats.map(([k,v])=>el("div",{className:"card"},el("small",{className:"sub",textContent:k}),el("div",{textContent:v})))),
 el("p",{className:"sub",textContent:`좌석·range·크기는 ${p.v} 기준의 대략적인 값이고, First flight는 series 기준이에요.`}),
 h("Overview"),txt(p.desc),h("Fun fact"),txt(p.t),h("Variants"),txt(p.s),
@@ -138,13 +142,20 @@ photoCache[p.id]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>Ob
 return photoCache[p.id]}
 function figure(i){const m=i.extmetadata||{};return el("figure",{},el("img",{src:i.thumburl,alt:plain(m.ObjectName?.value),loading:"lazy"}),
 el("figcaption",{},el("a",{href:i.descriptionurl,target:"_blank",rel:"noopener",textContent:`사진: ${plain(m.Artist?.value)||"작자 미상"} / ${m.LicenseShortName?.value||"라이선스 확인"} / Wikimedia Commons`})))}
+const VARS={"A300":"A300B2,A300B4,A300-600","737":"737-100,737-200,737-300,737-400,737-500,737-600,737-700,737-800,737-900,737 MAX 7,737 MAX 8,737 MAX 9,737 MAX 10","747":"747-100,747-200,747-300,747SP,747-400,747-8","CRJ100/200":"CRJ100,CRJ200","CRJ700 series":"CRJ550,CRJ700,CRJ705,CRJ900,CRJ1000","ERJ family":"ERJ135,ERJ140,ERJ145","Dash 8":"Dash 8-100,Dash 8-200,Dash 8-300,Dash 8 Q400","MD-80":"MD-81,MD-82,MD-83,MD-87,MD-88","MD-11":"MD-11,MD-11ER,MD-11F"};
+const variants=p=>VARS[p.n]?VARS[p.n].split(","):p.s.split(", ").map(x=>x.startsWith("-")?p.n+x:x);
 function photos(){
 const input=el("input",{type:"search",placeholder:"Search aircraft (e.g. 747)",value:q,ariaLabel:"Search aircraft"}),chips=el("div",{id:"chip"}),grid=el("div",{className:"grid"});
 if(chip){const b=btn(chip.id+" ✕",()=>{chip=null;render()});b.ariaLabel=chip.id+" 태그 지우기";chips.append(b)}
 const load=(box,p,n)=>getPhotos(p).then(a=>box.replaceChildren(...(a.length?a.slice(0,n).map(figure):[el("small",{textContent:"사진이 없어요"})]))).catch(()=>box.replaceChildren(el("small",{textContent:"사진을 불러오지 못했어요"})));
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);load(e.target,e.target.p,1)}}));
 const fill=()=>{seen.disconnect();
-if(chip){const box=el("div",{className:"gallery",textContent:"사진 불러오는 중…"});grid.className="";grid.replaceChildren(box);load(box,chip,6);return}
+if(chip){const box=el("div",{className:"gallery",textContent:"사진 불러오는 중…"});grid.className="";grid.replaceChildren(box);load(box,chip,6);
+const names=variants(chip);
+if(names.length>1){const list=el("div",{className:"vars"}),sub=el("div",{className:"gallery"});
+const more=btn("More",()=>{more.remove();list.append(...names.map(n=>{const b=btn(n,()=>{[...list.children].forEach(x=>x.setAttribute("aria-pressed",x===b));sub.textContent="사진 불러오는 중…";const p=chip;load(sub,{id:p.id+" "+n,m:p.m,n,v:n},6)});return b}))},"more");
+grid.append(more,list,sub)}
+return}
 const list=P.filter(p=>(p.id+p.s).toLowerCase().includes(q.trim().toLowerCase()));
 grid.replaceChildren(...list.map(p=>{const box=el("div",{textContent:"…"});box.p=p;seen.observe(box);const b=btn(p.id,()=>{chip=p;render()});return el("div",{className:"card"},box,b)}));
 if(!list.length)grid.append(el("p",{textContent:"맞는 기종이 없어요. 다른 이름으로 검색해 보세요."}))};
