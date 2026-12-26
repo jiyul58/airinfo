@@ -131,6 +131,12 @@ button.reset{font-size:.75rem;padding:4px 12px;border-radius:99px;background:non
 .cut:not(.end)::after{box-shadow:38vw 93vh 0 #cfe0ff,87vw 46vh 0 #fff,61vw 47vh 0 #fff,80vw 16vh 0 #cfe0ff,9vw 29vh 0 rgba(255,255,255,.6),18vw 96vh 0 #fff,52vw 52vh 0 #cfe0ff,12vw 23vh 0 #cfe0ff,53vw 72vh 0 rgba(255,255,255,.6),19vw 57vh 0 rgba(255,255,255,.6),92vw 55vh 0 rgba(255,255,255,.6),89vw 50vh 0 #fff,21vw 12vh 0 #fff,21vw 31vh 0 #fff,3vw 64vh 0 #fff,35vw 38vh 0 #fff,20vw 55vh 0 rgba(255,255,255,.6),80vw 74vh 0 rgba(255,255,255,.6),18vw 90vh 0 #fff,60vw 89vh 0 #cfe0ff,52vw 53vh 0 #cfe0ff,15vw 63vh 0 #cfe0ff,9vw 26vh 0 #fff,28vw 58vh 0 #fff,16vw 45vh 0 #fff,15vw 2vh 0 #fff,70vw 14vh 0 rgba(255,255,255,.6),80vw 5vh 0 #fff,28vw 80vh 0 #cfe0ff,21vw 83vh 0 rgba(255,255,255,.6),46vw 79vh 0 rgba(255,255,255,.6),62vw 17vh 0 #fff,64vw 61vh 0 #cfe0ff,63vw 41vh 0 #fff,20vw 15vh 0 rgba(255,255,255,.6);animation-duration:3.8s;animation-delay:-1.9s}
 @keyframes twinkle{from{opacity:.2}to{opacity:.9}}
 @media(prefers-reduced-motion:reduce){.cut:not(.end)::before,.cut:not(.end)::after{animation:none}}
+.air{width:150px;height:140px;position:absolute;top:8%}
+.cut .air svg{height:140px;fill:#8d96a6}
+.drop{position:relative;width:130px;height:200px;flex:none}
+.chute{position:absolute;left:0;top:0;width:130px;height:66px;border-radius:65px 65px 8px 8px;background:repeating-linear-gradient(90deg,#c8453c 0 22px,#a9342d 22px 44px)}
+.chute::after{content:"";position:absolute;left:8px;right:8px;top:100%;height:46px;border-inline:1px solid #ccc;transform:perspective(60px) rotateX(-18deg)}
+.crate{position:absolute;left:20px;bottom:0;width:90px;height:80px;border-radius:8px;border:3px solid #c9a75c;background:linear-gradient(90deg,transparent 42%,#c9a75c 42% 58%,transparent 58%),linear-gradient(#4d5d3a,#2f3b24);box-shadow:0 0 24px rgba(255,210,87,.4)}
 </style>
 </head>
 <body>
@@ -259,6 +265,18 @@ else if(!Number.isInteger(bet)||bet<1||save.coins<bet)return;save.coins-=bet;kee
 const EN={"전설":"LEGENDARY","영웅":"EPIC","희귀":"RARE","일반":"COMMON"},odds=t=>"1 in "+Math.round(100/t[1]*10)/10;
 const GLOW={"전설":"#ffd257","영웅":"#b678ff","희귀":"#4fb8ff","일반":"#cfd8e6"};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function airdrop(o,stop){
+const air=el("div",{className:"air"},plane({n:"",l:64,w:74,eng:"Turbo 4"})),chute=el("div",{className:"chute"}),box=el("div",{className:"crate"}),drop=el("div",{className:"drop"},chute,box);
+o.replaceChildren(air,drop);
+air.animate([{transform:"translateX(-70vw) rotate(90deg)"},{transform:"translateX(70vw) rotate(90deg)"}],{duration:2200,easing:"linear",fill:"forwards"});
+drop.animate([{transform:"translateY(-70vh) rotate(-6deg)",opacity:0},{opacity:1,offset:.1},{transform:"translateY(-30vh) rotate(6deg)",offset:.5},{transform:"translateY(0) rotate(0deg)",opacity:1}],{duration:3200,delay:900,easing:"ease-out",fill:"both"});
+await wait(4100);if(stop())return;
+chute.animate([{opacity:1},{opacity:0,transform:"translateY(30px) scaleY(.2)"}],{duration:400,fill:"forwards"});
+await box.animate([0,-6,7,-9,10,-11,12,0].map(x=>({transform:`translateX(${x}px) rotate(${x/3}deg)`})),{duration:900}).finished;
+if(stop())return;
+const bits=Array.from({length:6},(_,i)=>{const b=el("div",{className:"crate piece"});b.style.clipPath=`inset(${i<3?0:50}% ${(2-i%3)*33}% ${i<3?50:0}% ${(i%3)*33}%)`;
+b.animate([{transform:"none",opacity:1},{transform:`translate(${(i%3-1)*190}px,${i<3?-180:140}px) rotate(${(i-2.5)*50}deg)`,opacity:0}],{duration:800,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});return b});
+drop.replaceChildren(chute,...bits);o.append(el("div",{className:"flash"}));await wait(750)}
 async function cutscene(p,tier){
 const o=el("div",{className:"cut"});let done=false;
 o.style.setProperty("--c",GLOW[tier]);
@@ -278,7 +296,8 @@ if(!done){reel.className="reel still";cards[20].className="rcard win";await wait
 await wait(400);
 if(!done&&tier!=="일반"){const star=el("div",{className:"star"});o.replaceChildren(star);
 star.animate([{transform:"scale(0) rotate(0deg)"},{transform:"scale(1) rotate(180deg)",offset:.7},{transform:"scale(9) rotate(270deg)",opacity:0}],{duration:1400,easing:"ease-in",fill:"forwards"});await wait(1350)}
-if(!done&&(tier==="전설"||tier==="영웅")){
+if(!done&&tier==="전설"&&MIL["전설"].includes(p.id))await airdrop(o,()=>done);
+else if(!done&&(tier==="전설"||tier==="영웅")){
 const shape=()=>plane(p.l?p:{n:/F-|SR-|B-2|B-1/.test(p.id)?"Concorde":"",l:64,w:58,eng:"Jet 2"});
 const stage=el("div",{className:"stage"},shape());o.replaceChildren(stage);
 await stage.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1)"}],{duration:700}).finished;
