@@ -153,6 +153,20 @@ button.reset{font-size:.75rem;padding:4px 12px;border-radius:99px;background:non
 .sheet a{color:#c8d4ee}
 .sheet .row .white{background:#fff}
 select{width:100%;font:inherit;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.trail{position:absolute;width:100%;height:6px;transform-origin:left;background:linear-gradient(90deg,transparent,#dfe8ff)}
+.fin svg{height:180px}
+.fin a{font-size:.75rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.split .half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:240px;border-radius:20px;padding:12px}
+.split .half svg{height:100px;fill:var(--ink)}
+.split .half>div{width:100%}
+.split .half b{font-size:1.15rem}
+.split .half small{color:var(--sub);letter-spacing:.2em}
+.quizbar{display:flex;justify-content:center;margin-top:16px}
+.quizbar button{width:70%;min-height:52px;border-radius:99px;background:linear-gradient(135deg,#e6cc8c,#b8933f);border-color:#b8933f;color:#14213a;font-weight:700}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.kinds button{min-height:52px;border-radius:99px;font-weight:700;background:rgba(214,180,100,.16);border:1px solid rgba(184,147,63,.45);color:var(--ink);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.kinds button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(230,204,140,.82),rgba(184,147,63,.82));border-color:rgba(184,147,63,.9);color:#14213a}
 </style>
 </head>
 <body>
@@ -198,12 +212,38 @@ try{flown=JSON.parse(localStorage.getItem("flown"))||[]}catch(e){}
 const view=document.getElementById("view"),nav=document.getElementById("nav");
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const btn=(text,fn,cls="")=>el("button",{textContent:text,onclick:fn,className:cls});
+const SPEC={"F-16":[15,10,"0,-100 10,-70 14,-30 90,25 100,28 100,40 22,42 20,65 55,85 55,95 15,90 12,100 0,100"],
+"F-15":[19,13,"0,-100 10,-65 28,-30 30,-10 100,35 100,50 40,50 38,65 70,90 70,100 36,95 25,80 0,82"],
+"F/A-18":[17,12,"0,-100 10,-60 18,-20 95,10 95,30 30,35 30,60 65,82 65,95 25,92 15,100 0,90"],
+"F-35":[16,11,"0,-100 14,-62 36,-35 36,-10 100,25 100,38 40,50 40,62 65,78 65,90 35,100 18,78 0,85"],
+"F-14":[19,19,"0,-100 8,-50 20,-20 100,30 100,42 30,35 32,60 55,88 55,100 20,85 0,90"],
+"F-117":[20,13,"0,-100 100,65 88,75 30,35 45,90 32,100 0,55"],
+"B-2":[21,52,"0,-100 100,45 94,70 60,35 40,100 20,60 0,100"],
+"SR-71":[33,17,"0,-100 12,-60 22,-10 45,5 55,0 65,10 100,65 95,75 30,72 10,100 0,100"],
+"B-1B":[45,42,"0,-100 8,-60 12,-20 100,15 100,24 20,25 30,60 14,65 45,92 45,100 8,92 0,100"],
+"U-2":[19,31,"0,-100 5,-70 6,-10 100,0 100,12 6,18 5,75 25,85 25,95 0,100"],
+"B-29":[30,43,"0,-100 8,-90 9,-25 100,-8 100,4 9,12 6,65 40,82 40,92 0,100"],
+"WB-57":[21,37,"0,-100 6,-80 7,-20 40,-22 100,0 100,10 7,25 5,70 30,85 30,93 0,100"],
+"Concorde":[62,26,"0,-100 10,-60 12,-35 45,15 100,62 95,70 15,68 8,90 0,100"],
+"C-130":[30,40,0,{turbo:4}],"C-17":[53,52,0,{e:4}],"VC-25":[71,60,0,{e:4}],"E-4B":[71,60,0,{e:4}],"Dreamlifter":[72,64,0,{e:4,fat:.1}],"BelugaXL":[63,60,0,{fat:.12}],"Super Guppy":[44,48,0,{turbo:4,fat:.14}],"Stratolaunch":[73,117,0,{twin:true}]};
 function plane(p){
-const h=p.l/2,s=p.w/2,path=p.eng.startsWith("Turbo")?`M${-s} ${-h*.2}H${s}V${h*.05}H${-s}ZM${-s*.4} ${h*.75}H${s*.4}V${h}H${-s*.4}Z`:p.n==="Concorde"?`M0 ${-h*.5}L${s} ${h*.6}H${-s}Z`:`M0 ${-h*.3}L${s} ${h*.25}V${h*.36}L0 ${h*.12}L${-s} ${h*.36}V${h*.25}ZM0 ${h*.65}L${s*.36} ${h*.92}V${h}L0 ${h*.9}L${-s*.36} ${h}V${h*.92}Z`;
-const n=parseInt(p.eng.split(" ")[1])||2,turbo=p.eng.startsWith("Turbo"),rear=["CRJ100/200","CRJ700 series","Global 7500","ERJ family","717","727","MD-80","C909"].includes(p.n);
-const at=rear?[[-.09,.62],[.09,.62]].concat(n===3?[[0,.82]]:[]):n===4?[[-.32,-.02],[.32,-.02],[-.6,.08],[.6,.08]]:n===3?[[-.34,-.04],[.34,-.04],[0,.82]]:[[-.32,turbo?-.3:-.02],[.32,turbo?-.3:-.02]];
-const engines=p.n==="Concorde"?"":at.map(([x,y])=>`<rect x="${x*s-1.7}" y="${y*h-4}" width="3.4" height="8" rx="1.7"/>`).join("");
-const box=el("div");box.innerHTML=`<svg viewBox="-45 -42 90 84" aria-hidden="true"><path d="${path}"/><rect x="-2.6" y="${-h}" width="5.2" height="${p.l}" rx="2.6"/>${engines}</svg>`;return box}
+const key=Object.keys(SPEC).find(k=>(p.id||p.n||"").includes(k)),x=key&&SPEC[key];
+const base=p.l?p:P.find(a=>a.m===p.m&&p.n&&variants(a).includes(p.n))||{n:"",l:64,w:58,eng:"Jet 2"};
+let l=base.l,w=base.w,o={};
+if(x){const k=Math.min(80/x[0],84/x[1]);l=x[0]*k;w=x[1]*k;o=x[3]||{}}
+const h=l/2,s=w/2,poly=a=>`<polygon points="${a.map(q=>q.join(",")).join(" ")}"/>`,both=a=>poly(a)+poly(a.map(([u,v])=>[-u,v]));
+let art;
+if(x&&x[2]){const half=x[2].split(" ").map(q=>{const[u,v]=q.split(",");return[u*s/100,v*h/100]});art=poly([...half,...half.slice().reverse().map(([u,v])=>[-u,v])])}
+else{
+const turbo=o.turbo||(base.eng||"").startsWith("Turbo"),n=o.turbo||o.e||parseInt((base.eng||"").split(" ")[1])||2,r=l*(o.fat||.042);
+const body=(cx,r)=>`<path d="M${cx} ${-h}C${cx+r*.8} ${-h} ${cx+r} ${-h+r} ${cx+r} ${-h+r*2.4}V${h*.55}L${cx+r*.2} ${h}H${cx-r*.2}L${cx-r} ${h*.55}V${-h+r*2.4}C${cx-r} ${-h+r} ${cx-r*.8} ${-h} ${cx} ${-h}Z"/>`;
+const wing=turbo||o.twin?[[0,-h*.16],[s,-h*.07],[s,h*.03],[0,h*.08]]:[[0,-h*.2],[s,h*.22],[s*.99,h*.3],[s*.34,h*.1],[0,h*.13]];
+const tailW=(cx,k)=>both([[0,h*.66],[s*k,h*.92],[s*k,h],[0,h*.9]].map(([u,v])=>[u+cx,v]));
+const rear=["CRJ100/200","CRJ700 series","Global 7500","ERJ family","717","727","MD-80","C909"].includes(base.n);
+const at=rear?[[-.1,.6],[.1,.6]].concat(n===3?[[0,.82]]:[]):n===4?[[-.3,-.04],[.3,-.04],[-.58,.07],[.58,.07]]:n===3?[[-.33,-.05],[.33,-.05],[0,.84]]:[[-.32,turbo?-.2:-.04],[.32,turbo?-.2:-.04]];
+const ew=Math.max(2.2,l*.04),eh=ew*2.4,eng=o.twin?"":at.map(([u,v])=>`<rect x="${u*s-ew/2}" y="${v*h-eh*.6}" width="${ew}" height="${eh}" rx="${ew/2}"/>`).join("");
+art=both(wing)+(o.twin?body(-s*.22,r*.8)+body(s*.22,r*.8)+tailW(-s*.22,.13)+tailW(s*.22,.13):body(0,r)+tailW(0,.38))+eng}
+const box=el("div");box.innerHTML=`<svg viewBox="-45 -42 90 84" aria-hidden="true">${art}</svg>`;return box}
 function open(p){sel=p;tab=0;maker=p.m;render()}
 function hero(p){const box=p.l?plane(p):el("div",{textContent:"사진 불러오는 중…"});getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]))}).catch(()=>{});return box}
 function detail(p){
@@ -271,14 +311,14 @@ return[...civil().filter(x=>x.tier===t),...mil]}
 function draw(){
 if(save.coins<COST)return;
 let r=Math.random()*100,tier=TIERS.find(t=>(r-=t[1])<0)||TIERS[3];
-const a=pool(tier[0]);let p=a[Math.floor(Math.random()*a.length)];
-if(save.force){const c=found(save.force);p=c.p;tier=TIERS.find(t=>t[0]===c.tier);save.force=null}
+const a=game==="air"?airPool(tier[0]):pool(tier[0]);let p=a[Math.floor(Math.random()*a.length)];
+if(save.force){const c=found(save.force);if(!!c.p.air===(game==="air")){p=c.p;tier=TIERS.find(t=>t[0]===c.tier);save.force=null}}
 const dup=save.cards.includes(p.id);
 save.coins-=COST;if(dup)save.coins+=tier[2];else save.cards.push(p.id);
-result={p,tier,dup};save.log=[{id:p.id,tier:tier[0]},...(save.log||[])].slice(0,5);keep();render();cutscene(p,tier[0])}
+result={p,tier,dup};const lk=game==="air"?"airLog":"log";save[lk]=[{id:p.id,tier:tier[0]},...(save[lk]||[])].slice(0,5);keep();render();cutscene(p,tier[0])}
 const todayKey=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const freeLeft=()=>save.day===todayKey()?2-save.free:2;
-function photoBox(p){const box=el("div",{className:"shot",textContent:"사진 불러오는 중…"});getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]));else box.textContent="이 기체는 사진을 찾지 못했어요."}).catch(()=>box.textContent="사진을 불러오지 못했어요.");return box}
+function photoBox(p){if(p.air)return el("div",{className:"shot fin"},tail(p,true));const box=el("div",{className:"shot",textContent:"사진 불러오는 중…"});getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]));else box.textContent="이 기체는 사진을 찾지 못했어요."}).catch(()=>box.textContent="사진을 불러오지 못했어요.");return box}
 function startQuiz(bet){
 if(bet===0){const left=freeLeft();if(left<1)return;save.free=3-left;save.day=todayKey()}
 else if(!Number.isInteger(bet)||bet<1||save.coins<bet)return;
@@ -299,16 +339,37 @@ const bits=Array.from({length:6},(_,i)=>{const b=el("div",{className:"crate piec
 b.animate([{transform:"none",opacity:1},{transform:`translate(${(i%3-1)*190}px,${i<3?-180:140}px) rotate(${(i-2.5)*50}deg)`,opacity:0}],{duration:800,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});return b});
 drop.replaceChildren(chute,...bits);o.append(el("div",{className:"flash"}));await wait(750)}
 const milKind=p=>!Object.values(MIL).join(";").split(";").some(x=>x.startsWith(p.id+"|"))?null:/VC-25|E-4B|C-130|C-17/.test(p.id)?"drop":/SR-71|U-2|WB-57/.test(p.id)?"recon":"bomb";
-const jet=()=>el("div",{className:"air"},plane({n:"Concorde",l:64,w:56,eng:"Jet 2"}));
-async function bombing(o,stop){
-const air=jet(),bomb=el("div",{className:"bomb"}),boom=el("div",{className:"boom"});o.replaceChildren(air,bomb,boom);
+const AIR={"전설":"Asiana Airlines|2026년 12월 17일 대한항공과 통합됐어요.;Air Kiribati|기단이 아주 작은 키리바시의 항공사예요.;Air Marshall Islands|마셜 제도의 섬들을 잇는 작은 항공사예요.;Air Saint-Pierre|프랑스령 생피에르 미클롱의 작은 항공사예요.",
+"영웅":"Nauru Airlines|나우루의 국영 항공사예요.;Air Tahiti Nui|타히티를 거점으로 하는 장거리 항공사예요.;Royal Brunei Airlines|브루나이의 국영 항공사예요.;Air Koryo|북한의 국영 항공사예요.",
+"희귀":"Pan Am|1991년에 운항을 멈춘 미국 항공사예요.;Trans World Airlines|2001년 American Airlines에 인수됐어요.;Swissair|2002년에 운항을 끝냈어요.;Sabena|2001년에 파산한 벨기에 항공사예요.",
+"일반":"Korean Air|대한민국의 국적 항공사예요.;Jeju Air|제주를 기반으로 한 저비용 항공사예요.;Jin Air|대한항공 계열의 저비용 항공사예요.;Delta Air Lines|미국의 대형 항공사예요.;American Airlines|미국의 대형 항공사예요.;United Airlines|미국의 대형 항공사예요.;Emirates airline|두바이를 거점으로 해요.;Qatar Airways|도하를 거점으로 해요.;Lufthansa|독일의 대표 항공사예요.;Air France|프랑스의 대표 항공사예요.;British Airways|영국의 대표 항공사예요.;Japan Airlines|일본의 대형 항공사예요.;All Nippon Airways|일본의 대형 항공사예요.;Singapore Airlines|싱가포르의 국적 항공사예요.;Cathay Pacific|홍콩의 대표 항공사예요.;Turkish Airlines|취항 국가가 아주 많은 항공사예요.;Ryanair|유럽의 대형 저비용 항공사예요."};
+const airPool=t=>AIR[t].split(";").map(x=>{const[n,note]=x.split("|");return{...special(n,n,note),air:true}});
+let finNo=0;
+const FIN="M8 74C22 72 29 66 35 56L57 15Q60 10 66 10H76Q80 10 79.5 15L73 74Z";
+function tail(p,credit){
+const d=el("div"),id="fin"+(finNo++);
+const draw=url=>`<svg viewBox="0 0 90 84" aria-hidden="true"><clipPath id="${id}"><path d="${FIN}"/></clipPath><path d="${FIN}"/>${url?`<image href="${url.replace(/"/g,"%22")}" x="10" y="10" width="70" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`:""}</svg>`;
+const art=el("div");art.innerHTML=draw();d.append(art);
+if(p)getPhotos({id:"tail "+p.id,m:"Other",n:p.n+" tail"}).then(a=>{
+const free=x=>/public domain|cc0/i.test(x.extmetadata?.LicenseShortName?.value||"")?0:1,i=[...a].sort((x,y)=>free(x)-free(y))[0];
+if(!i)return;art.innerHTML=draw(i.thumburl);
+if(credit){const f=figure(i);d.append(f.lastChild)}}).catch(()=>{});
+return d}
+const jet=p=>el("div",{className:"air"},plane(p));
+async function flyby(o,stop,p){
+const air=jet(p),trail=el("div",{className:"trail"});o.replaceChildren(trail,air);
+trail.animate([{transform:"scaleX(0)",opacity:.8},{transform:"scaleX(1)",opacity:0}],{duration:1500,fill:"forwards"});
+air.animate([{transform:"translateX(-75vw) rotate(90deg)"},{transform:"translateX(75vw) rotate(90deg)"}],{duration:1500,easing:"cubic-bezier(.4,.2,.6,.8)",fill:"forwards"});
+await wait(1500)}
+async function bombing(o,stop,p){
+const air=jet(p),bomb=el("div",{className:"bomb"}),boom=el("div",{className:"boom"});o.replaceChildren(air,bomb,boom);
 air.animate([{transform:"translateX(-70vw) rotate(90deg)"},{transform:"translateX(70vw) rotate(90deg)"}],{duration:1800,easing:"linear",fill:"forwards"});
 bomb.animate([{transform:"translate(-30px,-28vh) rotate(-80deg)",opacity:0},{opacity:1,offset:.1},{transform:"translate(0,0) rotate(0deg)",opacity:1}],{duration:1100,delay:800,easing:"cubic-bezier(.5,0,1,.6)",fill:"both"});
 await wait(1900);if(stop())return;bomb.hidden=true;
 boom.animate([{transform:"scale(0)",opacity:1},{transform:"scale(7)",opacity:0}],{duration:900,easing:"ease-out",fill:"forwards"});
 o.append(el("div",{className:"flash"}));await wait(900)}
-async function recon(o,stop){
-const rings=[0,1,2].map(()=>el("div",{className:"ring"})),air=jet();o.replaceChildren(...rings,air);
+async function recon(o,stop,p){
+const rings=[0,1,2].map(()=>el("div",{className:"ring"})),air=jet(p);o.replaceChildren(...rings,air);
 rings.forEach((r,i)=>r.animate([{transform:"scale(.1)",opacity:1},{transform:"scale(3)",opacity:0}],{duration:1500,delay:i*400,fill:"both"}));
 await wait(2000);if(stop())return;
 air.animate([{transform:"translateY(70vh)"},{transform:"translateY(-90vh)"}],{duration:600,easing:"ease-in",fill:"forwards"});
@@ -322,7 +383,7 @@ o.replaceChildren(el("div",{className:"tier",textContent:EN[tier]}),el("div",{te
 document.body.append(o);getPhotos(p).catch(()=>{});
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return end();
 o.onclick=end;
-const cards=Array.from({length:25},(_,i)=>{const q=i===20&&p.l?p:P[Math.floor(Math.random()*P.length)],c=plane(q);c.className="rcard";
+const cards=Array.from({length:25},(_,i)=>{const q=i===20?p:P[Math.floor(Math.random()*P.length)],a2=p.air?airPool(TIERS[Math.floor(Math.random()*4)][0]):null,c=p.air?tail(i===20?p:a2[Math.floor(Math.random()*a2.length)]):plane(q);c.className="rcard";
 let r=Math.random()*100;c.style.borderColor=GLOW[i===20?tier:(TIERS.find(t=>(r-=t[1])<0)||TIERS[3])[0]];return c});
 const strip=el("div",{className:"strip"},...cards),reel=el("div",{className:"reel"},strip);
 o.replaceChildren(reel,el("small",{textContent:"화면을 누르면 건너뛰기"}));
@@ -332,34 +393,25 @@ if(!done){reel.className="reel still";cards[20].className="rcard win";await wait
 await wait(400);
 if(!done&&tier!=="일반"){const star=el("div",{className:"star"});o.replaceChildren(star);
 star.animate([{transform:"scale(0) rotate(0deg)"},{transform:"scale(1) rotate(180deg)",offset:.7},{transform:"scale(9) rotate(270deg)",opacity:0}],{duration:1400,easing:"ease-in",fill:"forwards"});await wait(1350)}
-const kind=milKind(p);
-if(!done&&kind)await {drop:airdrop,bomb:bombing,recon}[kind](o,()=>done);
-else if(!done&&(tier==="전설"||tier==="영웅")){
-const shape=()=>plane(p.l?p:{n:/F-|SR-|B-2|B-1/.test(p.id)?"Concorde":"",l:64,w:58,eng:"Jet 2"});
-const stage=el("div",{className:"stage"},shape());o.replaceChildren(stage);
-await stage.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1)"}],{duration:700}).finished;
-await stage.animate([0,-9,10,-12,13,-15,16,0].map(x=>({transform:`translate(${x}px,${-x/3}px)`})),{duration:900}).finished;
-if(!done){const bits=[["0 0","50% 0"],["50% 0","100% 0"],["100% 0","100% 50%"],["100% 50%","100% 100%"],["100% 100%","50% 100%"],["50% 100%","0 100%"],["0 100%","0 50%"],["0 50%","0 0"]].map(([a,b],i)=>{
-const s=shape();s.className="bit";s.style.clipPath=`polygon(50% 50%,${a},${b})`;const g=(i+.5)*Math.PI/4-Math.PI*.75;
-s.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(g)*260}px,${Math.sin(g)*260}px) rotate(${i%2?70:-70}deg)`,opacity:0}],{duration:800,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});return s});
-stage.replaceChildren(...bits);o.append(el("div",{className:"flash"}));await wait(750)}}
+const mk=milKind(p),kind=mk?(tier==="일반"?"fly":mk):tier==="전설"||tier==="영웅"?"drop":null;
+if(!done&&kind)await({drop:airdrop,bomb:bombing,recon,fly:flyby})[kind](o,()=>done,p);
 end()}
 function newQuiz(bet){
 const mix=[...P].sort(()=>Math.random()-.5),picks=[mix[0]];
 for(const p of mix){if(picks.length<4&&picks.every(x=>Math.abs(x.l-p.l)>5))picks.push(p)}
 quiz={bet,a:picks[0],opts:picks.sort(()=>Math.random()-.5),pick:null}}
-let CAT=null,filt="ALL",pickCard=null;
-const catalog=()=>CAT||(CAT=TIERS.flatMap(t=>pool(t[0]).map(p=>({p,tier:t[0]}))));
+let colAir=false,CAT=null,filt="ALL",pickCard=null;
+const catalog=()=>CAT||(CAT=TIERS.flatMap(t=>[...pool(t[0]),...airPool(t[0])].map(p=>({p,tier:t[0]}))));
 const found=id=>catalog().find(c=>c.p.id===id)||{p:P.find(x=>x.id===id)||special(id,id,""),tier:"일반"};
 const tinted=(text,tier,fn)=>{const e=el(fn?"button":"div",{textContent:text,className:"tint"});e.style.color=GLOW[tier];e.style.borderColor=GLOW[tier];if(fn)e.onclick=fn;return e};
 function games(){
 const go=g=>{game=g;result=quiz=pickCard=null;render()},say=(t,c="")=>el("p",{textContent:t,className:c}),row=(...k)=>el("div",{className:"row"},...k);
-const TITLE={draw:"Aircraft 뽑기",quiz:"항공기 퀴즈",cards:"Card Collection",admin:"SETTINGS"};
-if(game)view.append(btn("‹ Games",()=>go(null)));
+const TITLE={play:"Play",thanks:"Special Thanks",draw:"기종 뽑기",air:"항공사 뽑기",quiz:"항공기 퀴즈",cards:"Card Collection",admin:"SETTINGS"};
+if(game){const inPlay=["draw","air","quiz"].includes(game);view.append(btn(inPlay?"‹ Play":"‹ Games",()=>go(inPlay?"play":null)))}
 view.append(el("div",{className:"vault"},el("small",{textContent:"AIRINFO GAMES"}),el("h1",{textContent:TITLE[game]||"Games"}),el("div",{className:"coin",textContent:`${save.coins} COIN`})));
 if(!game){
 if(save.admin)view.append(el("div",{className:"admin-top"},btn("SETTINGS",()=>go("admin"),"reset")));
-view.append(row(btn("Aircraft 뽑기",()=>go("draw"),"go")),row(btn("항공기 퀴즈",()=>go("quiz"),"go")),row(btn("Card Collection",()=>go("cards"),"white")));
+view.append(row(btn("PLAY",()=>go("play"),"go")),row(btn("COLLECTION",()=>go("cards"),"white")),row(btn("SPECIAL THANKS",()=>go("thanks"),"white")));
 const input=el("input",{placeholder:"코드 입력",ariaLabel:"코드 입력",autocomplete:"off"}),note=say("","sub");
 const panel=el("div",{hidden:true},input,row(btn("확인",async()=>{
 const code=input.value.trim().toUpperCase();
@@ -369,20 +421,24 @@ note.textContent="확인 중…";
 try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
 if(!(await res.json()).ok){note.textContent="맞지 않는 코드예요.";return}
 save.admin=true;keep();render()}catch(e){note.textContent="서버에 연결하지 못했어요."}},"white")),note);
-view.append(row(btn("CODE",()=>{panel.hidden=!panel.hidden},"white")),panel)}
-else if(game==="draw"){
+view.append(el("div",{className:"admin-top"},btn("CODE",()=>{panel.hidden=!panel.hidden},"reset")),panel)}
+else if(game==="play"){const half=(t,sub,g)=>el("button",{className:"half",onclick:()=>go(g)},g==="air"?tail():plane(P.find(x=>x.id==="Boeing 747")),el("b",{textContent:t}),el("small",{textContent:sub}));
+view.append(el("div",{className:"split"},half("기종 뽑기","AIRCRAFT","draw"),half("항공사 뽑기","AIRLINE","air")),el("div",{className:"quizbar"},btn("항공기 퀴즈",()=>go("quiz"),"go")))}
+else if(game==="thanks"){view.append(el("div",{className:"card"},el("h2",{textContent:"Thank you"}),say("ChatGPT"),say("Claude"),say("내도메인.한국")))}
+else if(game==="draw"||game==="air"){
 const b=btn(`뽑기 (${COST} 코인)`,draw,"go");b.disabled=save.coins<COST;view.append(row(b));
 if(b.disabled)view.append(say("코인이 부족해요. 항공기 퀴즈로 모아보세요.","sub"));
-if(result){const{p,tier,dup}=result;view.append(el("div",{className:"card pop"},el("small",{className:"badge",textContent:`${EN[tier[0]]} · ${odds(tier)}`,style:`color:${GLOW[tier[0]]}`}),el("h2",{textContent:p.id}),photoBox(p),say(p.note),say(dup?`중복이에요. ${tier[2]} 코인 환급`:"새 기체를 얻었어요!")))}
+if(result){const{p,tier,dup}=result;view.append(el("div",{className:"card pop"},el("small",{className:"badge",textContent:`${EN[tier[0]]} · ${odds(tier)}`,style:`color:${GLOW[tier[0]]}`}),el("h2",{textContent:p.id}),photoBox(p),say(p.note),say(dup?`중복이에요. ${tier[2]} 코인 환급`:"새 카드를 얻었어요!")))}
 view.append(say("확률: "+TIERS.map(t=>`${EN[t[0]]} ${t[1]}%`).join(", "),"sub"),say("중복 환급: "+TIERS.map(t=>`${EN[t[0]]} ${t[2]}`).join(", "),"sub"),el("h2",{textContent:"최근 뽑기"}));
-const log=save.log||[];view.append(log.length?el("div",{className:"recent"},...log.map(c=>tinted(c.id,c.tier))):say("아직 없어요.","sub"))}
+const log=(save[game==="air"?"airLog":"log"]||[]).filter(c=>!!found(c.id).p.air===(game==="air"));view.append(log.length?el("div",{className:"recent"},...log.map(c=>tinted(c.id,c.tier))):say("아직 없어요.","sub"))}
 else if(game==="cards"){
 if(pickCard){const{p,tier}=found(pickCard),t=TIERS.find(x=>x[0]===tier);
 view.append(el("div",{className:"sheet"},tinted(`${EN[tier]} · ${odds(t)}`,tier),el("h2",{textContent:p.id}),photoBox(p),say(p.note),row(btn("연출 다시 보기",()=>cutscene(p,tier),"go"),btn("닫기",()=>{pickCard=null;render()},"white"))))}
+view.append(el("div",{className:"kinds"},...[["기종",false],["항공사",true]].map(([t,v])=>{const b=btn(t,()=>{colAir=v;pickCard=null;render()});b.setAttribute("aria-pressed",v===colAir);return b})));
 view.append(el("div",{className:"vars"},...["ALL",...TIERS.map(t=>t[0])].map(f=>{const b=btn(EN[f]||f,()=>{filt=f;pickCard=null;render()});b.setAttribute("aria-pressed",f===filt);return b})));
-const mine=save.cards.map(found).filter(c=>filt==="ALL"||c.tier===filt).sort((a,b)=>TIERS.findIndex(t=>t[0]===a.tier)-TIERS.findIndex(t=>t[0]===b.tier));
-view.append(mine.length?el("div",{className:"deck"},...mine.map(c=>{const e=tinted(c.p.id,c.tier,()=>{pickCard=c.p.id;render();scrollTo(0,0)});e.prepend(plane(c.p.l?c.p:{n:"",l:64,w:60,eng:"Jet 2"}));e.append(el("small",{textContent:EN[c.tier]}));return e})):say("아직 카드가 없어요.","sub"));
-if(save.cards.length){let sure=false;const x=btn("뽑은 기체 초기화",()=>{if(!sure){sure=true;x.textContent="한 번 더 누르면 초기화";return}save.cards=[];save.log=[];result=pickCard=null;keep();render()},"reset");view.append(x)}}
+const mine=save.cards.map(found).filter(c=>!!c.p.air===colAir&&(filt==="ALL"||c.tier===filt)).sort((a,b)=>TIERS.findIndex(t=>t[0]===a.tier)-TIERS.findIndex(t=>t[0]===b.tier));
+view.append(mine.length?el("div",{className:"deck"},...mine.map(c=>{const e=tinted(c.p.id,c.tier,()=>{pickCard=c.p.id;render();scrollTo(0,0)});e.prepend(c.p.air?tail(c.p):plane(c.p));e.append(el("small",{textContent:EN[c.tier]}));return e})):say("아직 카드가 없어요.","sub"));
+if(save.cards.length){let sure=false;const x=btn("뽑은 기체 초기화",()=>{if(!sure){sure=true;x.textContent="한 번 더 누르면 초기화";return}save.cards=[];save.log=[];save.airLog=[];result=pickCard=null;keep();render()},"reset");view.append(x)}}
 else if(game==="admin"){
 if(!save.admin){go(null);return}
 const num=el("input",{type:"number",inputMode:"numeric",min:0,placeholder:"코인 수",ariaLabel:"코인 수"}),msg=say("","sub");
