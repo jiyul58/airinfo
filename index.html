@@ -137,6 +137,22 @@ button.reset{font-size:.75rem;padding:4px 12px;border-radius:99px;background:non
 .chute{position:absolute;left:0;top:0;width:130px;height:66px;border-radius:65px 65px 8px 8px;background:repeating-linear-gradient(90deg,#c8453c 0 22px,#a9342d 22px 44px)}
 .chute::after{content:"";position:absolute;left:8px;right:8px;top:100%;height:46px;border-inline:1px solid #ccc;transform:perspective(60px) rotateX(-18deg)}
 .crate{position:absolute;left:20px;bottom:0;width:90px;height:80px;border-radius:8px;border:3px solid #c9a75c;background:linear-gradient(90deg,transparent 42%,#c9a75c 42% 58%,transparent 58%),linear-gradient(#4d5d3a,#2f3b24);box-shadow:0 0 24px rgba(255,210,87,.4)}
+.admin-top{display:flex;justify-content:flex-end}
+.bomb{width:22px;height:52px;flex:none;border-radius:50% 50% 30% 30%;background:linear-gradient(90deg,#3c424d,#9aa2b1,#3c424d)}
+.boom{position:absolute;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd257 30%,#e2572b 60%,transparent 72%);opacity:0}
+.ring{position:absolute;width:160px;height:160px;border-radius:50%;border:2px solid #7fe0b0;opacity:0}
+.recent{display:flex;flex-direction:column;gap:6px}
+.tint{border:1px solid;border-radius:12px;padding:6px 12px;font-weight:600}
+.recent .tint{background:#11151f}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin:12px 0;padding:12px;border-radius:18px;background:#0c0f16}
+.deck button.tint{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:140px;border:1.5px solid;background:linear-gradient(170deg,#232a38,#11151f);font-size:.8rem;line-height:1.3;padding:8px}
+.deck svg{height:60px;fill:currentColor}
+.deck small{margin-top:auto;font-size:.65rem;letter-spacing:.1em}
+.sheet{background:#0c0f16;color:#fff;border-radius:18px;padding:16px;text-align:center;margin-bottom:12px}
+.sheet .tint{display:inline-block}
+.sheet a{color:#c8d4ee}
+.sheet .row .white{background:#fff}
+select{width:100%;font:inherit;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -231,6 +247,8 @@ grid.replaceChildren(...list.map(p=>{const box=el("div",{textContent:"…"});box
 if(!list.length)grid.append(el("p",{textContent:"맞는 기종이 없어요. 다른 이름으로 검색해 보세요."}))};
 input.oninput=()=>{q=input.value;chip=null;chips.replaceChildren();grid.className="grid";fill()};
 view.append(el("h1",{textContent:"Aircraft photos"}),input,chips,grid);fill()}
+// 관리자 코드를 확인할 Cloudflare Worker 주소 (끝에 / 없이)
+const API="https://airinfo-code.kimjiyul58.workers.dev";
 let game=null,save={coins:100,cards:[]},result=null,quiz=null;
 try{save=JSON.parse(localStorage.getItem("game"))||save}catch(e){}
 const keep=()=>{try{localStorage.setItem("game",JSON.stringify(save))}catch(e){}};
@@ -253,15 +271,18 @@ return[...civil().filter(x=>x.tier===t),...mil]}
 function draw(){
 if(save.coins<COST)return;
 let r=Math.random()*100,tier=TIERS.find(t=>(r-=t[1])<0)||TIERS[3];
-const a=pool(tier[0]),p=a[Math.floor(Math.random()*a.length)],dup=save.cards.includes(p.id);
+const a=pool(tier[0]);let p=a[Math.floor(Math.random()*a.length)];
+if(save.force){const c=found(save.force);p=c.p;tier=TIERS.find(t=>t[0]===c.tier);save.force=null}
+const dup=save.cards.includes(p.id);
 save.coins-=COST;if(dup)save.coins+=tier[2];else save.cards.push(p.id);
-result={p,tier,dup};keep();render();cutscene(p,tier[0])}
+result={p,tier,dup};save.log=[{id:p.id,tier:tier[0]},...(save.log||[])].slice(0,5);keep();render();cutscene(p,tier[0])}
 const todayKey=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const freeLeft=()=>save.day===todayKey()?2-save.free:2;
 function photoBox(p){const box=el("div",{className:"shot",textContent:"사진 불러오는 중…"});getPhotos(p).then(a=>{if(a.length)box.replaceChildren(figure(a[0]));else box.textContent="이 기체는 사진을 찾지 못했어요."}).catch(()=>box.textContent="사진을 불러오지 못했어요.");return box}
 function startQuiz(bet){
 if(bet===0){const left=freeLeft();if(left<1)return;save.free=3-left;save.day=todayKey()}
-else if(!Number.isInteger(bet)||bet<1||save.coins<bet)return;save.coins-=bet;keep();newQuiz(bet);render()}
+else if(!Number.isInteger(bet)||bet<1||save.coins<bet)return;
+save.coins-=bet;keep();newQuiz(bet);render()}
 const EN={"전설":"LEGENDARY","영웅":"EPIC","희귀":"RARE","일반":"COMMON"},odds=t=>"1 in "+Math.round(100/t[1]*10)/10;
 const GLOW={"전설":"#ffd257","영웅":"#b678ff","희귀":"#4fb8ff","일반":"#cfd8e6"};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -277,6 +298,21 @@ if(stop())return;
 const bits=Array.from({length:6},(_,i)=>{const b=el("div",{className:"crate piece"});b.style.clipPath=`inset(${i<3?0:50}% ${(2-i%3)*33}% ${i<3?50:0}% ${(i%3)*33}%)`;
 b.animate([{transform:"none",opacity:1},{transform:`translate(${(i%3-1)*190}px,${i<3?-180:140}px) rotate(${(i-2.5)*50}deg)`,opacity:0}],{duration:800,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});return b});
 drop.replaceChildren(chute,...bits);o.append(el("div",{className:"flash"}));await wait(750)}
+const milKind=p=>!Object.values(MIL).join(";").split(";").some(x=>x.startsWith(p.id+"|"))?null:/VC-25|E-4B|C-130|C-17/.test(p.id)?"drop":/SR-71|U-2|WB-57/.test(p.id)?"recon":"bomb";
+const jet=()=>el("div",{className:"air"},plane({n:"Concorde",l:64,w:56,eng:"Jet 2"}));
+async function bombing(o,stop){
+const air=jet(),bomb=el("div",{className:"bomb"}),boom=el("div",{className:"boom"});o.replaceChildren(air,bomb,boom);
+air.animate([{transform:"translateX(-70vw) rotate(90deg)"},{transform:"translateX(70vw) rotate(90deg)"}],{duration:1800,easing:"linear",fill:"forwards"});
+bomb.animate([{transform:"translate(-30px,-28vh) rotate(-80deg)",opacity:0},{opacity:1,offset:.1},{transform:"translate(0,0) rotate(0deg)",opacity:1}],{duration:1100,delay:800,easing:"cubic-bezier(.5,0,1,.6)",fill:"both"});
+await wait(1900);if(stop())return;bomb.hidden=true;
+boom.animate([{transform:"scale(0)",opacity:1},{transform:"scale(7)",opacity:0}],{duration:900,easing:"ease-out",fill:"forwards"});
+o.append(el("div",{className:"flash"}));await wait(900)}
+async function recon(o,stop){
+const rings=[0,1,2].map(()=>el("div",{className:"ring"})),air=jet();o.replaceChildren(...rings,air);
+rings.forEach((r,i)=>r.animate([{transform:"scale(.1)",opacity:1},{transform:"scale(3)",opacity:0}],{duration:1500,delay:i*400,fill:"both"}));
+await wait(2000);if(stop())return;
+air.animate([{transform:"translateY(70vh)"},{transform:"translateY(-90vh)"}],{duration:600,easing:"ease-in",fill:"forwards"});
+await wait(550);o.append(el("div",{className:"flash"}));await wait(500)}
 async function cutscene(p,tier){
 const o=el("div",{className:"cut"});let done=false;
 o.style.setProperty("--c",GLOW[tier]);
@@ -296,7 +332,8 @@ if(!done){reel.className="reel still";cards[20].className="rcard win";await wait
 await wait(400);
 if(!done&&tier!=="일반"){const star=el("div",{className:"star"});o.replaceChildren(star);
 star.animate([{transform:"scale(0) rotate(0deg)"},{transform:"scale(1) rotate(180deg)",offset:.7},{transform:"scale(9) rotate(270deg)",opacity:0}],{duration:1400,easing:"ease-in",fill:"forwards"});await wait(1350)}
-if(!done&&tier==="전설"&&MIL["전설"].includes(p.id))await airdrop(o,()=>done);
+const kind=milKind(p);
+if(!done&&kind)await {drop:airdrop,bomb:bombing,recon}[kind](o,()=>done);
 else if(!done&&(tier==="전설"||tier==="영웅")){
 const shape=()=>plane(p.l?p:{n:/F-|SR-|B-2|B-1/.test(p.id)?"Concorde":"",l:64,w:58,eng:"Jet 2"});
 const stage=el("div",{className:"stage"},shape());o.replaceChildren(stage);
@@ -311,33 +348,61 @@ function newQuiz(bet){
 const mix=[...P].sort(()=>Math.random()-.5),picks=[mix[0]];
 for(const p of mix){if(picks.length<4&&picks.every(x=>Math.abs(x.l-p.l)>5))picks.push(p)}
 quiz={bet,a:picks[0],opts:picks.sort(()=>Math.random()-.5),pick:null}}
+let CAT=null,filt="ALL",pickCard=null;
+const catalog=()=>CAT||(CAT=TIERS.flatMap(t=>pool(t[0]).map(p=>({p,tier:t[0]}))));
+const found=id=>catalog().find(c=>c.p.id===id)||{p:P.find(x=>x.id===id)||special(id,id,""),tier:"일반"};
+const tinted=(text,tier,fn)=>{const e=el(fn?"button":"div",{textContent:text,className:"tint"});e.style.color=GLOW[tier];e.style.borderColor=GLOW[tier];if(fn)e.onclick=fn;return e};
 function games(){
-const go=g=>{game=g;result=quiz=null;render()},say=(t,c="")=>el("p",{textContent:t,className:c});
+const go=g=>{game=g;result=quiz=pickCard=null;render()},say=(t,c="")=>el("p",{textContent:t,className:c}),row=(...k)=>el("div",{className:"row"},...k);
+const TITLE={draw:"Aircraft 뽑기",quiz:"항공기 퀴즈",cards:"Card Collection",admin:"SETTINGS"};
 if(game)view.append(btn("‹ Games",()=>go(null)));
-view.append(el("div",{className:"vault"},el("small",{textContent:"AIRINFO GAMES"}),el("h1",{textContent:game==="draw"?"Aircraft 뽑기":game==="quiz"?"항공기 퀴즈":"Games"}),el("div",{className:"coin",textContent:`${save.coins} COIN`})));
-if(!game){view.append(el("div",{className:"row"},btn("Aircraft 뽑기",()=>go("draw"),"go")),el("div",{className:"row"},btn("항공기 퀴즈",()=>go("quiz"),"go")));
-const input=el("input",{placeholder:"코드 입력",ariaLabel:"코드 입력",autocomplete:"off",autocapitalize:"characters"}),note=say("","sub");
-const panel=el("div",{hidden:true},input,el("div",{className:"row"},btn("확인",()=>{
-const h=btoa(unescape(encodeURIComponent(input.value.trim().toUpperCase())));
-if(h==="S0pZNTg=")save.coins+=201358;else if(h==="REVMRVRF")save.coins=0;else{note.textContent="맞지 않는 코드예요.";return}
-keep();render()},"white")),note);
-view.append(el("div",{className:"row"},btn("CODE",()=>{panel.hidden=!panel.hidden},"white")),panel)}
+view.append(el("div",{className:"vault"},el("small",{textContent:"AIRINFO GAMES"}),el("h1",{textContent:TITLE[game]||"Games"}),el("div",{className:"coin",textContent:`${save.coins} COIN`})));
+if(!game){
+if(save.admin)view.append(el("div",{className:"admin-top"},btn("SETTINGS",()=>go("admin"),"reset")));
+view.append(row(btn("Aircraft 뽑기",()=>go("draw"),"go")),row(btn("항공기 퀴즈",()=>go("quiz"),"go")),row(btn("Card Collection",()=>go("cards"),"white")));
+const input=el("input",{placeholder:"코드 입력",ariaLabel:"코드 입력",autocomplete:"off"}),note=say("","sub");
+const panel=el("div",{hidden:true},input,row(btn("확인",async()=>{
+const code=input.value.trim().toUpperCase();
+if(code==="DELETE"){save.coins=0;save.admin=false;save.force=null;keep();render();return}
+if(!API){note.textContent="아직 코드 확인 서버가 설정되지 않았어요.";return}
+note.textContent="확인 중…";
+try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+if(!(await res.json()).ok){note.textContent="맞지 않는 코드예요.";return}
+save.admin=true;keep();render()}catch(e){note.textContent="서버에 연결하지 못했어요."}},"white")),note);
+view.append(row(btn("CODE",()=>{panel.hidden=!panel.hidden},"white")),panel)}
 else if(game==="draw"){
-const b=btn(`뽑기 (${COST} 코인)`,draw,"go");b.disabled=save.coins<COST;
-view.append(el("div",{className:"row"},b));
+const b=btn(`뽑기 (${COST} 코인)`,draw,"go");b.disabled=save.coins<COST;view.append(row(b));
 if(b.disabled)view.append(say("코인이 부족해요. 항공기 퀴즈로 모아보세요.","sub"));
 if(result){const{p,tier,dup}=result;view.append(el("div",{className:"card pop"},el("small",{className:"badge",textContent:`${EN[tier[0]]} · ${odds(tier)}`,style:`color:${GLOW[tier[0]]}`}),el("h2",{textContent:p.id}),photoBox(p),say(p.note),say(dup?`중복이에요. ${tier[2]} 코인 환급`:"새 기체를 얻었어요!")))}
-view.append(say("확률: "+TIERS.map(t=>`${EN[t[0]]} ${t[1]}%`).join(", "),"sub"),say("중복 환급: "+TIERS.map(t=>`${EN[t[0]]} ${t[2]}`).join(", "),"sub"),say("남은 대수는 대략적인 값이에요.","sub"),el("h2",{textContent:"뽑은 기체"}),say(save.cards.join(", ")||"아직 없어요."));
-if(save.cards.length){let sure=false;const x=btn("뽑은 기체 초기화",()=>{if(!sure){sure=true;x.textContent="한 번 더 누르면 초기화";return}save.cards=[];result=null;keep();render()},"reset");view.append(x)}}
+view.append(say("확률: "+TIERS.map(t=>`${EN[t[0]]} ${t[1]}%`).join(", "),"sub"),say("중복 환급: "+TIERS.map(t=>`${EN[t[0]]} ${t[2]}`).join(", "),"sub"),el("h2",{textContent:"최근 뽑기"}));
+const log=save.log||[];view.append(log.length?el("div",{className:"recent"},...log.map(c=>tinted(c.id,c.tier))):say("아직 없어요.","sub"))}
+else if(game==="cards"){
+if(pickCard){const{p,tier}=found(pickCard),t=TIERS.find(x=>x[0]===tier);
+view.append(el("div",{className:"sheet"},tinted(`${EN[tier]} · ${odds(t)}`,tier),el("h2",{textContent:p.id}),photoBox(p),say(p.note),row(btn("연출 다시 보기",()=>cutscene(p,tier),"go"),btn("닫기",()=>{pickCard=null;render()},"white"))))}
+view.append(el("div",{className:"vars"},...["ALL",...TIERS.map(t=>t[0])].map(f=>{const b=btn(EN[f]||f,()=>{filt=f;pickCard=null;render()});b.setAttribute("aria-pressed",f===filt);return b})));
+const mine=save.cards.map(found).filter(c=>filt==="ALL"||c.tier===filt).sort((a,b)=>TIERS.findIndex(t=>t[0]===a.tier)-TIERS.findIndex(t=>t[0]===b.tier));
+view.append(mine.length?el("div",{className:"deck"},...mine.map(c=>{const e=tinted(c.p.id,c.tier,()=>{pickCard=c.p.id;render();scrollTo(0,0)});e.prepend(plane(c.p.l?c.p:{n:"",l:64,w:60,eng:"Jet 2"}));e.append(el("small",{textContent:EN[c.tier]}));return e})):say("아직 카드가 없어요.","sub"));
+if(save.cards.length){let sure=false;const x=btn("뽑은 기체 초기화",()=>{if(!sure){sure=true;x.textContent="한 번 더 누르면 초기화";return}save.cards=[];save.log=[];result=pickCard=null;keep();render()},"reset");view.append(x)}}
+else if(game==="admin"){
+if(!save.admin){go(null);return}
+const num=el("input",{type:"number",inputMode:"numeric",min:0,placeholder:"코인 수",ariaLabel:"코인 수"}),msg=say("","sub");
+const sel2=el("select",{ariaLabel:"기체 선택"},...catalog().map((c,i)=>el("option",{value:i,textContent:`${EN[c.tier]} · ${c.p.id}`})));
+const amount=()=>Math.max(0,Math.floor(Number(num.value)||0)),done=t=>{keep();render();};
+const act=(t,fn)=>btn(t,()=>{fn();keep();render()},"white"),say2=t=>{msg.textContent=t};
+const chosen=()=>catalog()[Number(sel2.value)||0];
+view.append(el("h2",{textContent:"코인"}),num,row(act("지급",()=>save.coins+=amount()),act("이 값으로 설정",()=>save.coins=amount())),
+el("h2",{textContent:"카드"}),sel2,row(act("카드 지급",()=>{const c=chosen();if(!save.cards.includes(c.p.id))save.cards.push(c.p.id)}),act("모든 카드 지급",()=>save.cards=catalog().map(c=>c.p.id))),
+row(btn("다음 뽑기로 예약",()=>{save.force=chosen().p.id;keep();say2(`다음 뽑기: ${save.force}`)},"white"),btn("연출 미리보기",()=>{const c=chosen();cutscene(c.p,c.tier)},"white")),
+el("h2",{textContent:"기타"}),row(act("무료 문제 횟수 초기화",()=>save.day=null),act("관리자 해제",()=>{save.admin=false;save.force=null;game=null})),msg)}
 else if(!quiz){
 const bet=el("input",{type:"number",inputMode:"numeric",min:1,max:save.coins,step:1,placeholder:"걸 코인 입력",ariaLabel:"걸 코인"}),warn=say("","sub");
 const start=btn("걸고 시작",()=>{const n=Number(bet.value);if(!Number.isInteger(n)||n<1||n>save.coins){warn.textContent=`1부터 ${save.coins}까지의 숫자를 입력해 주세요.`;return}startQuiz(n)},"go");
 start.disabled=save.coins<1;
 const free=btn(`무료 문제 +10 (오늘 ${freeLeft()}번 남음)`,()=>startQuiz(0));free.disabled=freeLeft()<1;
-view.append(say("맞히면 건 코인의 2배를 받고, 틀리면 잃어요."),bet,warn,el("div",{className:"row"},start),el("div",{className:"row"},free))}
+view.append(say("맞히면 건 코인의 2배를 받고, 틀리면 잃어요."),bet,warn,row(start),row(free))}
 else{const{a,opts,pick,bet}=quiz,prize=bet?bet*2:10;
 view.append(say(bet?`건 코인: ${bet}`:"무료 문제"),plane(a),say("힌트: engine "+a.eng,"sub"),el("div",{className:"vars"},...opts.map(o=>{const b=btn(o.id,()=>{quiz.pick=o;if(o===a){save.coins+=prize;keep()}render()});b.disabled=!!pick;return b})));
-if(pick)view.append(say(pick===a?`정답! ${prize} 코인을 받았어요.`:`아쉬워요. 정답은 ${a.id}예요.`),el("div",{className:"row"},btn("다음 문제",()=>{quiz=null;render()},"go")))}}
+if(pick)view.append(say(pick===a?`정답! ${prize} 코인을 받았어요.`:`아쉬워요. 정답은 ${a.id}예요.`),row(btn("다음 문제",()=>{quiz=null;render()},"go")))}}
 function render(){
 nav.replaceChildren(btn("AirInfo",()=>{tab=0;sel=maker=chip=game=null;q="";render();scrollTo(0,0)},"brand"),...TABS.map((t,i)=>{const b=btn(t,()=>{tab=i;sel=maker=chip=game=null;q="";render()});b.setAttribute("aria-pressed",i===tab);return b}));
 view.replaceChildren();
