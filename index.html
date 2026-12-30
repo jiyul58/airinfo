@@ -184,6 +184,44 @@ select{width:100%;font:inherit;padding:10px 14px;border-radius:12px;background:v
 @keyframes fly{to{transform:translateX(200px)}}
 @keyframes splash-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash{animation-delay:.4s}.way i,.way svg{animation:none}}
+.bpass{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px;box-shadow:0 8px 20px rgba(11,35,65,.1)}
+.bphead{display:flex;justify-content:space-between;padding:10px 16px;background:#0b2341;color:#fff;font:italic 600 1.05rem "Barlow Semi Condensed",system-ui,sans-serif;letter-spacing:.08em}
+.bpbody{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:14px 16px}
+.bpbody label{min-width:0}
+.bpbody .wide{grid-column:1/-1}
+.bpbody small{display:block;color:var(--sub);font-size:.68rem;letter-spacing:.14em}
+.bpbody b{font-size:1.05rem;overflow-wrap:anywhere}
+.bpbody input{width:100%;min-width:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:4px 0}
+.bpcode{height:44px;margin:0 16px;border-top:2px dashed var(--line);background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 11px) center/100% 24px no-repeat}
+textarea{width:100%;margin-top:12px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.memo{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 4px}
+.memo:empty{display:none}
+.entry>.reset{margin-top:6px}
+main .row button.pill,.mapbox .row button.pill,.entry>.reset{clip-path:none;border-radius:99px;min-height:50px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.entry>.reset{min-height:0}
+.passport{border-radius:24px;padding:20px;color:#fff;background:radial-gradient(circle at 10% 100%,#1d4597,transparent 60%),linear-gradient(160deg,#150a45,#10245f 60%,#33477a);box-shadow:0 12px 28px rgba(16,20,70,.28)}
+.passport>span{font:600 1.35rem "Barlow Semi Condensed",system-ui,sans-serif;letter-spacing:.08em}
+.passport .nums{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0}
+.passport small{display:block;color:#b3b9ee;font-size:.72rem;letter-spacing:.08em}
+.passport b{font-size:2rem;line-height:1.2;overflow-wrap:anywhere}
+.passport>div:last-child b{font-size:1.4rem}
+.bpass{border-radius:24px}
+textarea{border-radius:18px}
+.ap{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.ap button{width:100%;text-align:left;font-size:.8rem;line-height:1.35;padding:6px 8px;border-radius:12px}
+.ap em{font-size:.75rem;font-style:normal;color:var(--acc)}
+.bpbody label{align-self:start}
+.mapbox{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;gap:8px;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.maphead{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem}
+.mapwrap{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.mapwrap canvas{display:block;width:100%;height:100%;touch-action:none}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;padding:0;font-size:1.4rem}
+.mapbox .ap{max-height:30vh;overflow:auto}
+.mapbox p{margin:0;font-size:.9rem}
+.mapbox .row{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--sub)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid var(--edge,#fff)}
 </style>
 </head>
 <body>
@@ -528,6 +566,194 @@ view.append(say("맞히면 건 코인의 2배를 받고, 틀리면 잃어요."),
 else{const{a,opts,pick,bet}=quiz,prize=bet?bet*2:10;
 view.append(say(bet?`건 코인: ${bet}`:"무료 문제"),plane(a),say("힌트: engine "+a.eng,"sub"),el("div",{className:"vars"},...opts.map(o=>{const b=btn(o.id,()=>{quiz.pick=o;if(o===a){save.coins+=prize;keep()}render()});b.disabled=!!pick;return b})));
 if(pick)view.append(say(pick===a?`정답! ${prize} 코인을 받았어요.`:`아쉬워요. 정답은 ${a.id}예요.`),row(btn("다음 문제",()=>{quiz=null;render()},"go")))}}
+let passes=[],adding=false;
+try{passes=JSON.parse(localStorage.getItem("passes"))||[]}catch(e){}
+const storePasses=()=>{try{localStorage.setItem("passes",JSON.stringify(passes));return true}catch(e){return false}};
+const FIELDS=[["name","PASSENGER","Your name",1],["airline","AIRLINE","Korean Air",1],["from","FROM","ICN"],["to","TO","NRT"],["flight","FLIGHT","KE703"],["date","DATE",""],["type","AIRCRAFT","Boeing 787"],["seat","SEAT","32A"]];
+// 코드|영어 이름|다른 언어 이름들
+const AIRPORTS=`ICN|Seoul Incheon|서울 인천 ソウル 仁川 首尔 Séoul Seúl
+GMP|Seoul Gimpo|서울 김포 金浦 ソウル 首尔
+CJU|Jeju|제주 済州 チェジュ 济州
+PUS|Busan Gimhae|부산 김해 釜山 プサン Pusan
+TAE|Daegu|대구 大邱 テグ
+CJJ|Cheongju|청주 清州
+NRT|Tokyo Narita|도쿄 동경 나리타 東京 東京成田 东京 Tokio
+HND|Tokyo Haneda|도쿄 동경 하네다 東京 羽田 东京 Tokio
+KIX|Osaka Kansai|오사카 간사이 大阪 関西 关西
+FUK|Fukuoka|후쿠오카 福岡 福冈
+CTS|Sapporo New Chitose|삿포로 신치토세 札幌 新千歳
+OKA|Okinawa Naha|오키나와 나하 沖縄 那覇 冲绳
+NGO|Nagoya|나고야 名古屋
+PEK|Beijing Capital|베이징 북경 北京 ペキン Pekin
+PKX|Beijing Daxing|베이징 다싱 북경 北京 大兴
+PVG|Shanghai Pudong|상하이 상해 푸동 上海 浦东
+HKG|Hong Kong|홍콩 香港 ホンコン
+TPE|Taipei Taoyuan|타이베이 타이페이 台北 臺北
+BKK|Bangkok|방콕 バンコク 曼谷 กรุงเทพ
+DAD|Da Nang|다낭 ダナン 岘港 Đà Nẵng
+SGN|Ho Chi Minh City|호치민 ホーチミン 胡志明 Saigon
+HAN|Hanoi|하노이 ハノイ 河内 Hà Nội
+SIN|Singapore|싱가포르 シンガポール 新加坡
+MNL|Manila|마닐라 マニラ 马尼拉
+CEB|Cebu|세부 セブ 宿务
+KUL|Kuala Lumpur|쿠알라룸푸르 クアラルンプール 吉隆坡
+DPS|Bali Denpasar|발리 덴파사르 バリ 巴厘岛
+DEL|Delhi|델리 デリー 德里
+DXB|Dubai|두바이 ドバイ 迪拜 دبي
+DOH|Doha|도하 ドーハ 多哈
+IST|Istanbul|이스탄불 イスタンブール 伊斯坦布尔
+LHR|London Heathrow|런던 히스로 ロンドン 伦敦 Londres
+CDG|Paris Charles de Gaulle|파리 샤를드골 パリ 巴黎 París
+FRA|Frankfurt|프랑크푸르트 フランクフルト 法兰克福
+AMS|Amsterdam|암스테르담 アムステルダム 阿姆斯特丹
+FCO|Rome Fiumicino|로마 ローマ 罗马 Roma
+MAD|Madrid|마드리드 マドリード 马德里
+BCN|Barcelona|바르셀로나 バルセロナ 巴塞罗那
+ZRH|Zurich|취리히 チューリッヒ 苏黎世 Zürich
+JFK|New York John F Kennedy|뉴욕 ニューヨーク 纽约 Nueva York
+LAX|Los Angeles|로스앤젤레스 엘에이 ロサンゼルス 洛杉矶 LA
+SFO|San Francisco|샌프란시스코 サンフランシスコ 旧金山
+SEA|Seattle|시애틀 シアトル 西雅图
+ORD|Chicago O'Hare|시카고 シカゴ 芝加哥
+YVR|Vancouver|밴쿠버 バンクーバー 温哥华
+HNL|Honolulu Hawaii|호놀룰루 하와이 ホノルル 檀香山
+GUM|Guam|괌 グアム 关岛
+SYD|Sydney|시드니 シドニー 悉尼
+AKL|Auckland|오클랜드 オークランド 奥克兰
+LGA|New York LaGuardia|뉴욕 ニューヨーク 纽约 Nueva York 라과디아
+EWR|New York Newark|뉴욕 ニューヨーク 纽约 Nueva York 뉴어크
+MDW|Chicago Midway|시카고 シカゴ 芝加哥 미드웨이
+BUR|Los Angeles Burbank|로스앤젤레스 엘에이 ロサンゼルス 洛杉矶 LA 버뱅크
+LGB|Los Angeles Long Beach|로스앤젤레스 엘에이 ロサンゼルス 洛杉矶 LA 롱비치
+SNA|Los Angeles Orange County|로스앤젤레스 엘에이 ロサンゼルス 洛杉矶 LA 오렌지카운티
+ONT|Los Angeles Ontario|로스앤젤레스 엘에이 ロサンゼルス 洛杉矶 LA 온타리오
+OAK|San Francisco Bay Oakland|샌프란시스코 サンフランシスコ 旧金山 오클랜드공항
+SJC|San Francisco Bay San Jose|샌프란시스코 サンフランシスコ 旧金山 새너제이
+IAD|Washington Dulles|워싱턴 ワシントン 华盛顿 덜레스
+DCA|Washington Reagan National|워싱턴 ワシントン 华盛顿 레이건
+BWI|Washington Baltimore|워싱턴 ワシントン 华盛顿 볼티모어
+IAH|Houston Intercontinental|휴스턴 ヒューストン 休斯敦
+HOU|Houston Hobby|휴스턴 ヒューストン 休斯敦 하비
+DFW|Dallas Fort Worth|댈러스 ダラス 达拉斯 포트워스
+DAL|Dallas Love Field|댈러스 ダラス 达拉斯 러브필드
+MIA|Miami|마이애미 マイアミ 迈阿密
+FLL|Miami Fort Lauderdale|마이애미 マイアミ 迈阿密 포트로더데일
+ATL|Atlanta|애틀랜타 アトランタ 亚特兰大
+BOS|Boston Logan|보스턴 ボストン 波士顿
+LAS|Las Vegas|라스베이거스 ラスベガス 拉斯维加斯
+LGW|London Gatwick|런던 ロンドン 伦敦 Londres 개트윅
+STN|London Stansted|런던 ロンドン 伦敦 Londres 스탠스테드
+ORY|Paris Orly|파리 パリ 巴黎 París 오를리`.split("\n").map(r=>{const[code,en,alt]=r.split("|");return{code,en,alt,ko:alt.split(" ")[0],words:[code,en,...en.split(" "),...alt.split(" ")]}});
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC").toLowerCase().replace(/[\s\-'.]|공항|空港|机场|airport/g,"");
+function near(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
+return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))}
+function findAirports(text){const q=norm(text);if(!q)return[];
+const score=a=>{const w=[...a.words,a.en,a.alt].map(norm);return w[0]===q?0:w.some(x=>x.startsWith(q))?1:w.some(x=>x.includes(q))?2:q.length>3&&w.some(x=>near(q,x)||near(q,x.slice(0,q.length)))?3:9};
+return AIRPORTS.map(a=>[score(a),a]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1])}
+// 전 세계 공항: OurAirports 공개 데이터(public domain). 보딩패스를 만들 때 한 번만 내려받아요.
+let WORLD=null,worldState="",worldWait=null;
+function csvRows(text){const rows=[];let row=[],v="",quoted=false;
+for(let i=0;i<text.length;i++){const c=text[i];
+if(quoted){if(c!=='"')v+=c;else if(text[i+1]==='"'){v+='"';i++}else quoted=false}
+else if(c==='"')quoted=true;else if(c===","){row.push(v);v=""}else if(c==="\n"){row.push(v);rows.push(row);row=[];v=""}else if(c!=="\r")v+=c}
+if(v||row.length){row.push(v);rows.push(row)}return rows}
+function parseWorld(text){const rows=csvRows(text),head=rows.shift(),at=k=>head.indexOf(k);
+const I=Object.fromEntries(["latitude_deg","longitude_deg","ident","type","name","iso_country","municipality","scheduled_service","icao_code","iata_code","keywords"].map(k=>[k,at(k)]));
+const RANK={large_airport:0,medium_airport:1,small_airport:2,seaplane_base:3,closed:4};
+return rows.flatMap(r=>{const type=r[I.type],name=r[I.name]||"";
+if(!(type in RANK))return[];
+if(r[I.scheduled_service]!=="yes"&&/air ?base|\bAFB\b|air force|naval air|army air|military|\bRAF\b/i.test(name))return[];
+const code=r[I.iata_code]||r[I.icao_code]||r[I.ident],city=r[I.municipality]||"";
+return[{code,name,city,sched:r[I.scheduled_service]==="yes",lat:+r[I.latitude_deg],lon:+r[I.longitude_deg],country:r[I.iso_country],rank:RANK[type],closed:type==="closed",codes:[r[I.iata_code],r[I.icao_code],r[I.ident]].filter(Boolean).map(x=>x.toLowerCase()),c:norm(city),n:norm(name+" "+(r[I.keywords]||""))}]})}
+function loadWorld(){if(worldWait)return worldWait;worldState="전 세계 공항 목록을 불러오는 중…";
+return worldWait=fetch("https://davidmegginson.github.io/ourairports-data/airports.csv").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{WORLD=parseWorld(t);worldState=""}).catch(()=>{worldWait=null;worldState="전 세계 목록을 불러오지 못해 주요 공항만 보여요."})}
+function findWorld(text,skip){const q=norm(text);if(!WORLD||q.length<2)return[];
+const found=[];for(const a of WORLD){const s=a.codes.includes(q)?0:a.c.startsWith(q)?1:a.n.includes(q)?2:9;if(s<9&&!skip.has(a.code))found.push([s,a.rank,a])}
+return found.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).slice(0,12).map(x=>x[2])}
+const airportLabel=a=>a.ko?`${a.code} · ${a.en} · ${a.ko}`:`${a.code} · ${a.name}${a.city?" · "+a.city:""} (${a.country})${a.closed?" · closed":""}`;
+// 지도: Natural Earth(public domain) 데이터를 world-atlas 파일로 받아 직접 그려요. 지도 API는 쓰지 않아요.
+let LAND=null;
+const loadLand=()=>LAND?Promise.resolve():fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
+const{scale:[sx,sy],translate:[tx,ty]}=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(([dx,dy])=>[(x+=dx)*sx+tx,(y+=dy)*sy+ty])});
+const ring=r=>r.flatMap(i=>i<0?arcs[~i].slice().reverse():arcs[i]);
+LAND=t.objects.countries.geometries.flatMap(g=>g.type==="Polygon"?g.arcs.map(ring):g.type==="MultiPolygon"?g.arcs.flat().map(ring):[])});
+const view2={lon:127,lat:36,z:12};
+function airportField(input){const list=el("div",{className:"ap"});
+const show=()=>{const a=WORLD&&WORLD.find(x=>x.code===input.value);list.replaceChildren(...(a?[el("em",{textContent:`✓ ${a.name}`})]:[]))};
+return{list,show}}
+function openMap(input,inputs){
+const which=input===inputs.from?"FROM":"TO",o=el("div",{className:"mapbox"}),cv=el("canvas"),info=el("p",{textContent:"지도를 불러오는 중…"}),hits=el("div",{className:"ap"});
+const search=el("input",{placeholder:"City or code",ariaLabel:"Search airport",autocomplete:"off"});
+const close=()=>{removeEventListener("resize",draw);o.remove()};
+let chosen=null;
+const use=btn("Select airport",()=>{input.value=chosen.code;input.refresh();close()},"pill");use.disabled=true;
+["touchstart","touchend"].forEach(t=>o.addEventListener(t,e=>e.stopPropagation()));
+const size=()=>[cv.clientWidth,cv.clientHeight];
+const xy=(lon,lat)=>{const[w,h]=size();return[w/2+(lon-view2.lon)*view2.z,h/2-(lat-view2.lat)*view2.z]};
+const shown=()=>{if(!WORLD)return[];const[w,h]=size(),max=view2.z<5?0:view2.z<18?1:view2.z<60?2:4;
+return WORLD.filter(a=>{if(a!==chosen&&a.rank>max)return false;const[x,y]=xy(a.lon,a.lat);return x>-10&&y>-10&&x<w+10&&y<h+10})};
+function draw(){
+const[w,h]=size(),d=window.devicePixelRatio||1,c=cv.getContext("2d");if(!w)return;
+cv.width=w*d;cv.height=h*d;c.scale(d,d);c.fillStyle="#cfe3f7";c.fillRect(0,0,w,h);
+c.fillStyle="#f6f4ee";c.strokeStyle="#9fb0c4";c.lineWidth=.7;
+(LAND||[]).forEach(r=>{c.beginPath();r.forEach(([lon,lat],i)=>{const[x,y]=xy(lon,lat);i?c.lineTo(x,y):c.moveTo(x,y)});c.fill();c.stroke()});
+const dot=(a,r,color)=>{const[x,y]=xy(a.lon,a.lat);c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=color;c.fill();c.strokeStyle="#fff";c.lineWidth=1.2;c.stroke();return[x,y]};
+const label=view2.z>=25;
+shown().forEach(a=>{const[x,y]=dot(a,a.rank<2?5:3.5,a.closed?"#8b95a5":a.sched?"#1457d9":"#e8842c");if(label){c.fillStyle="#0b2341";c.font="11px system-ui";c.fillText(a.code,x+7,y+4)}});
+[["from","#0b2341"],["to","#a57f2c"]].forEach(([k,color])=>{const a=k===which.toLowerCase()&&chosen||WORLD&&WORLD.find(x=>x.code===inputs[k].value);if(a){const[x,y]=dot(a,9,color);c.fillStyle=color;c.font="bold 13px system-ui";c.fillText(`${k.toUpperCase()} ${a.code}`,x+12,y-8)}})}
+const choose=a=>{chosen=a;use.disabled=false;info.textContent=airportLabel(a);draw()};
+const zoom=f=>{view2.z=Math.min(600,Math.max(1.5,view2.z*f));draw()};
+const points=new Map();let moved=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.offsetX,e.offsetY]);if(points.size===1)moved=0};
+cv.onpointermove=e=>{const p=points.get(e.pointerId);if(!p)return;const before=[...points.values()].map(v=>v.slice()),dx=e.offsetX-p[0],dy=e.offsetY-p[1];
+points.set(e.pointerId,[e.offsetX,e.offsetY]);moved+=Math.abs(dx)+Math.abs(dy);
+if(points.size===2){const gap=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]),g=gap(before);moved+=20;if(g>0)zoom(gap([...points.values()])/g);return}
+view2.lon=Math.max(-180,Math.min(180,view2.lon-dx/view2.z));view2.lat=Math.max(-70,Math.min(80,view2.lat+dy/view2.z));draw()};
+cv.onpointerup=cv.onpointercancel=e=>{points.delete(e.pointerId);if(e.type!=="pointerup"||moved>8||points.size)return;
+let best=null,near=18;shown().forEach(a=>{const[x,y]=xy(a.lon,a.lat),d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<near){near=d;best=a}});if(best)choose(best)};
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2)};
+search.oninput=()=>{const v=search.value,main=findAirports(v).map(m=>WORLD&&WORLD.find(a=>a.code===m.code)).filter(Boolean),all=[...main,...findWorld(v,new Set(main.map(a=>a.code)))].slice(0,6);
+hits.replaceChildren(...all.map(a=>el("button",{type:"button",textContent:airportLabel(a),onclick:()=>{view2.lon=a.lon;view2.lat=a.lat;view2.z=Math.max(view2.z,40);hits.replaceChildren();search.value="";choose(a)}})))};
+const manual=btn("Type code instead",()=>{input.readOnly=false;input.onclick=null;close();input.focus()},"reset");
+o.append(el("div",{className:"maphead"},el("b",{textContent:`Select ${which}`}),btn("✕",close,"reset")),search,hits,el("div",{className:"mapwrap"},cv,el("div",{className:"zoom"},btn("+",()=>zoom(1.6)),btn("−",()=>zoom(1/1.6)))),el("div",{className:"legend"},...[["#1457d9","운영 중 · 정기편 있음"],["#e8842c","운영 중 · 정기편 없음"],["#8b95a5","운영 중단"],["#0b2341","출발 FROM"],["#a57f2c","도착 TO"]].map(([c,t])=>el("span",{},el("i",{style:`background:${c}`}),t))),info,el("div",{className:"row"},use),manual);
+document.body.append(o);addEventListener("resize",draw);
+Promise.all([loadLand(),loadWorld()]).then(()=>{if(!WORLD){info.textContent="공항 목록을 불러오지 못했어요. 코드를 직접 입력해 주세요.";return}
+const a=WORLD.find(x=>x.code===input.value);if(a){view2.lon=a.lon;view2.lat=a.lat;choose(a)}else{info.textContent="점을 눌러 공항을 선택하세요. 확대하면 작은 공항도 보여요.";draw()}})
+.catch(()=>{info.textContent="지도를 불러오지 못했어요. 코드를 직접 입력해 주세요."})}
+function pass(data,inputs){
+const cells=FIELDS.map(([k,label,hint,wide])=>{let v;
+if(inputs){v=el("input",{type:k==="date"?"date":"text",placeholder:hint,ariaLabel:label,maxLength:30});if(k==="type")v.setAttribute("list","types");inputs[k]=v}
+else v=el("b",{textContent:data[k]||"-"});
+const cell=el("label",{className:wide?"wide":""},el("small",{textContent:label}),v);
+if(inputs&&(k==="from"||k==="to")){v.placeholder="Tap to pick on map";v.readOnly=true;v.onclick=()=>openMap(v,inputs);const f=airportField(v);v.refresh=f.show;cell.append(f.list)}
+return cell});
+return el("div",{className:"bpass"},el("div",{className:"bphead"},el("span",{textContent:"BOARDING PASS"}),el("span",{textContent:"AirInfo"})),el("div",{className:"bpbody"},...cells),el("div",{className:"bpcode"}))}
+function collection(){
+view.append(el("h1",{textContent:"My collection"}));
+if(adding){
+const inputs={},memo=el("textarea",{rows:3,placeholder:"Write a short review or memo",ariaLabel:"Memo",maxLength:300}),warn=el("p",{className:"sub"});
+const swap=btn("⇄ Swap From / To",()=>{const a=inputs.from.value;inputs.from.value=inputs.to.value;inputs.to.value=a;inputs.from.refresh();inputs.to.refresh()},"pill");
+const card=pass(null,inputs);
+try{inputs.name.value=localStorage.getItem("pname")||(passes.find(d=>d.name)||{}).name||""}catch(e){}
+view.append(card,el("div",{className:"row"},swap),el("datalist",{id:"types"},...[...P.map(p=>p.id),...MILS.map(m=>m.n)].map(v=>el("option",{value:v}))),memo,warn,
+el("div",{className:"row"},btn("Save",()=>{
+const d=Object.fromEntries(FIELDS.map(([k])=>[k,inputs[k].value.trim()]));
+if(!d.type&&!d.flight){warn.textContent="Enter a flight number or an aircraft.";return}
+passes.unshift({...d,memo:memo.value.trim()});
+if(!storePasses()){passes.shift();warn.textContent="This browser cannot save your pass.";return}
+if(d.name)try{localStorage.setItem("pname",d.name)}catch(e){}
+adding=false;render();scrollTo(0,0)},"pill"),btn("Cancel",()=>{adding=false;render()},"pill")));return}
+const uniq=a=>new Set(a.filter(Boolean).map(x=>x.toUpperCase())).size,count={};
+passes.forEach(d=>{if(d.type)count[d.type]=(count[d.type]||0)+1});
+const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
+const stat=(k,v)=>el("div",{},el("small",{textContent:k}),el("b",{textContent:v}));
+view.append(el("div",{className:"passport"},el("span",{textContent:"AIRINFO PASSPORT"}),el("div",{className:"nums"},stat("FLIGHTS",passes.length),stat("AIRPORTS",uniq(passes.flatMap(d=>[d.from,d.to]))),stat("AIRLINES",uniq(passes.map(d=>d.airline)))),stat("MOST FLOWN AIRCRAFT",top?top[0]:"-")));
+view.append(el("div",{className:"row"},btn("+ Create boarding pass",()=>{adding=true;render();scrollTo(0,0)},"pill")));
+if(!passes.length)view.append(el("p",{className:"sub",textContent:"No boarding passes yet. Log your first flight."}));
+passes.forEach(d=>{let sure=false;const del=btn("Delete",()=>{if(!sure){sure=true;del.textContent="Tap again to delete";return}passes.splice(passes.indexOf(d),1);storePasses();render()},"reset");
+view.append(el("div",{className:"entry"},pass(d),el("p",{className:"memo",textContent:d.memo||""}),del))});
+const mine=P.filter(p=>flown.includes(p.id));
+if(mine.length)view.append(el("h2",{textContent:"타본 기종"}),el("div",{className:"grid"},...mine.map(p=>btn(p.id,()=>open(p)))))}
 function render(){
 nav.replaceChildren(btn("AirInfo",()=>{tab=0;sel=maker=chip=game=side=milCat=null;q="";render();scrollTo(0,0)},"brand"),...TABS.map((t,i)=>{const b=btn(t,()=>{tab=i;sel=maker=chip=game=side=milCat=null;q="";render()});b.setAttribute("aria-pressed",i===tab);return b}));
 view.replaceChildren();
@@ -544,10 +770,10 @@ else if(side==="mil")view.append(back("‹ Aircraft",()=>side=null),el("h1",{tex
 else{const card=(t,sub,key,p)=>el("button",{className:"side "+key,onclick:()=>{side=key;render()}},plane(p),el("b",{textContent:t}),el("small",{textContent:sub}));
 view.append(el("h1",{textContent:"Aircraft"}),el("div",{className:"sides"},card("Civil","여객기 · 비즈니스 제트","civil",P.find(p=>p.id==="Boeing 787")),card("Military","전투기 · 폭격기 · 수송기 · 정찰기","mil",MILS[1]),card("Drones","무인 항공기","drone",MILS.find(p=>p.cat==="Drones"))))}}
 else if(tab===1)photos();
-else if(tab===2){const mine=P.filter(p=>flown.includes(p.id));view.append(el("h1",{textContent:"My collection"}),mine.length?list(mine):el("p",{textContent:"Mark aircraft you have flown on the Aircraft screen and they appear here."}))}
+else if(tab===2)collection();
 else games();}
 let sx=null,sy=0;
-addEventListener("touchstart",e=>{sx=e.touches.length===1&&!e.target.closest("input")?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+addEventListener("touchstart",e=>{sx=e.touches.length===1&&!e.target.closest("input,textarea,select")?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{
 if(sx===null)return;
 const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,next=tab+(dx<0?1:-1);
